@@ -1,0 +1,507 @@
+{
+  "business": "Usta Tavacı",
+  "note": "100 seçilmiş 5 yıldızlı müşteri yorumu. Metinler sağlanan yorum dökümünden alınmıştır; bazı Google yorumları kaynak dökümünde kısaltılmış olabilir.",
+  "source": "Kullanıcının sağladığı Google yorumları dökümü",
+  "reviews": [
+    {
+      "name": "Fethi Şahin",
+      "rating": 5,
+      "text": "Ben yeraltı su tespit profesörü Avukat baba olarak Antep'e yolum düşünce ilk gittiğim yer tavacı yeridir mükemmel bir şekilde yemek servisi vardır dostlarımıza tavsiye ederiz saygılarımla yeraltı su tespit profesörü Avukat baba"
+    },
+    {
+      "name": "Muhammet Akman",
+      "rating": 5,
+      "text": "Askerî personelim doğuda o kadar yerde yemek yedim. Hayatımda yediğim en iyi lahmacun buradaydı. Çalışanların kibarlığına söylenecek söz yok. İçerideki yemekler o kadar güzel ki hepsinden yiyebilmek için acıkmayı bekliyorum."
+    },
+    {
+      "name": "Mine Kartal",
+      "rating": 5,
+      "text": "Katışık kebap deneyimlerik çok lezetliydi garsonlar çok ilgililer çay sınırsız her seferde sordular cay içermisiniz diye çok memnun kaldık akşam saatımde bahcelerinde çay cok daha güzel oldu teşekürler emeğinize sağlık"
+    },
+    {
+      "name": "Eyup seydi Göbelek",
+      "rating": 5,
+      "text": "Hijyen ve temizlik açısından çok güzeldi Personel güler yüzlü ve hızlıydı kasa da duran ipek hanıma özelikle teşekkür ederiz bizimle çok iyi ilgilendi emeğinize sağlık favori restaurantımız bundan sonra USTA TAVACİ"
+    },
+    {
+      "name": "Alperen Polat",
+      "rating": 5,
+      "text": "Yemekleri çok lezzetli her çeşit yemekler var güzel bir aile mekanı calışanları güler yüzlü mezih bir yer herkesin denemesini tavsiye ediyorum saç tava mükemmel olmuştu yapan ustanın ellerine sağlık iyi günler"
+    },
+    {
+      "name": "Tahsin Tanrikulu",
+      "rating": 5,
+      "text": "Çok memnun kaldım. Yemekler gerçekten çok lezzetliydi, servis hızlı ve güler yüzlüydü. Fiyatlar da verilen hizmet ve lezzete göre oldukça güzel. Kesinlikle tekrar geleceğim. Gönül rahatlığıyla tavsiye ederim."
+    },
+    {
+      "name": "Bilal Tunç",
+      "rating": 5,
+      "text": "İnanılmaz lezzetliydi ustalar mükemmel 2 kişilik Kilis Tava menü söyledik öncesinde lahmacun geldi lahmacun ayrı güzeldi tavası ayrı güzeldi personel güler yüzlü fiyatlarda çok uygun tekrar gidilir"
+    },
+    {
+      "name": "Soner Karatay",
+      "rating": 5,
+      "text": "Yol üstü instegram paylaşımlarına bakarak uğradık, memnun kaldık, karışık ızgara ve kıyma tava aldı, çok memnun kaldık , servis kalitesi, ilgi alaka da güzeldi, fiyatları da piyasa ortalamasında"
+    },
+    {
+      "name": "Burak Aksüt",
+      "rating": 5,
+      "text": "Gazianteo de bir çok fırın da tava yaptirmis biri olarak söylüyorum yediğim en iyi tavaydi kesinlikle memnun kaldık ve parasını hakediyor güler yüzlü hizmet için teşekkürler ayrıca"
+    },
+    {
+      "name": "Mugy",
+      "rating": 5,
+      "text": "Yemekler on numaraydı mevlana pide ve siverek tava tercih ettik hem porsiyonlar doyurucuydu hem de fiyatlar normaldi personel de gayet ilgiliydi kesinlikle tavsiye ediyorum"
+    },
+    {
+      "name": "NAZMİYE ARSLAN",
+      "rating": 5,
+      "text": "Karışık ızgara söyledik bir şiş adana, bir şiş patlıcan kebabı, bir şiş kuşbaşı, bir şiş tavuk, bir şiş kanat bir çömlek pirzola bir porsiyon fındık lahmacun üç"
+    },
+    {
+      "name": "mustafa uğur çerçi",
+      "rating": 5,
+      "text": "Bayadır paylaşımlarını görüyordum lakin gitmek kısmet olmamıştı sonunda denedik biz 3 lü tava kampanyasını denedik Siverek tavası damak lezzetimize uymadı diğer"
+    },
+    {
+      "name": "Hakan Şanlıtürk",
+      "rating": 5,
+      "text": "Arkadaşlar şuan orada yemek yiyorum instagram yorumu üzerine geldi. Bence Antep’te en güzel yemek yerlerinden birisi, çoğu yeri denemiş biri olarak söylüyorum,"
+    },
+    {
+      "name": "Yasemin Kaçar",
+      "rating": 5,
+      "text": "Herşey çok güzeldi lezetliydi ailecek gittik garsonları güler yüzlü ve samimiler bizimle çok güzel ilgilendiler teşekürler herşey için elinize emeğinize sağlık"
+    },
+    {
+      "name": "Anıl öğüt",
+      "rating": 5,
+      "text": "Çok nezih bir mekan ailenizle gelebileceğiniz sayılı mekanlardan birisi personel olarak olsun hepsi güler yüzlü ilgi ve alakalarından dolayı teşekkür ediyorum"
+    },
+    {
+      "name": "Esma Karaman",
+      "rating": 5,
+      "text": "Eşimle birlikte Eli Böğründe’yi denemeye geldik. Fransa’da böyle lezzetli memleket yemekleri bulmak gerçekten çok zor. Uzun zamandır hasret kalmıştık, burada"
+    },
+    {
+      "name": "Hasan",
+      "rating": 5,
+      "text": "Fransa’dan geldim ve burayı denemeden dönmek istemedim. Gerçekten beklentimin çok üzerinde bir lezzetle karşılaştım. Yemekler inanılmaz lezzetli, porsiyonlar"
+    },
+    {
+      "name": "Destek Yardım",
+      "rating": 5,
+      "text": "adamlara telefonla aradık geliyoruz dedik.hemen masayı ayarladılar.kampanyalı paketi koydular . siverek tava 10 numara,eli böğründe 10 numara, belen tava 10"
+    },
+    {
+      "name": "ahmet özmimar",
+      "rating": 5,
+      "text": "Özellikle personel 4/4 lü,hiç bir şeyi es geçmediler müşteri memnuniyeti için ellerinden geleni yapmaya çalıştılar ,lezzet de iyiydi biz eli böğründe yedik"
+    },
+    {
+      "name": "Zahid Buğra EROĞLU",
+      "rating": 5,
+      "text": "Dün akşam eşimi ilk defa usta tavacıya götürdüm. Kasada gelen rakamı duyunca inanamadı ve refleks olarak cok ucuzmuş dedi. Gerçekten ürünlerin kalitesi ve"
+    },
+    {
+      "name": "AHMET Kaya",
+      "rating": 5,
+      "text": "Tüm eş dostlarimiza tavsiye ederim herşey birbirinden lezzetli birbirinden güzel çok iyi hizmet veriliyor ilk gidisim bundan sonra ki seçimim olacak yeter"
+    },
+    {
+      "name": "Ahmet Şahinsoy",
+      "rating": 5,
+      "text": "Öncelikle çok çok başarılı yemekleri, ayrıca hizmet konusunda son derece ilgililer. Şans eseri googleden gördük geldik çok memnun kaldık. Teşekkürler :)"
+    },
+    {
+      "name": "Aniş Ceylan",
+      "rating": 5,
+      "text": "Hizmet çok hızlı ve güzel. Mekan hijyenik. Lahmacun yedik ve çok beğendik fiyatlar da makul bence. Herkese öneririm farklı lezzetler için de uğrayacağım"
+    },
+    {
+      "name": "Mustafa Sahin",
+      "rating": 5,
+      "text": "Piyasaya göre bence çok uygun ve lezzetli pazar günleri çok yoğun oluyor daha öncede geldim arkadaşımla bugün yine gittik çok güzeldi ellerinize sağlık"
+    },
+    {
+      "name": "Hilal özmen",
+      "rating": 5,
+      "text": "Kapanmış olmalarına rağmen bizi geri çevirmediler, yeniden hazırladılar. Baran Efe ve Ekrem’in misafirperverliği gerçekten çok inceydi tavsiye edilir"
+    },
+    {
+      "name": "Yunus Emre Cifci",
+      "rating": 5,
+      "text": "Misafirlerimi getirdim güzel tercih yapmışım elinize emeğinize sağlık herşey çok güzeldi bu fiyatlara bu lezzetler güzeldi teşekkürler 🤗"
+    },
+    {
+      "name": "Ali Tanrikulu",
+      "rating": 5,
+      "text": "Magnifique endroit! si vous cherchez un restaurant chaleureux et surtout délicieux. Je vous recommande fortement de goûter leur kebab🤤😍"
+    },
+    {
+      "name": "SPR MEHMET",
+      "rating": 5,
+      "text": "Usta tavacı ya aileyle tam gidilecek bir yer enfes kara kavurması var süper gittinize deyer on numara bir yer lahmacun öylesine 👍👍👍👍"
+    },
+    {
+      "name": "Üveys Sait Bozkurt",
+      "rating": 5,
+      "text": "Bi yerde hersey mi iyi olur. Kilis tava belen tava cig köfte çay hepsi çok iyidi. Fiyatıda oldukça yerinde kesinlikle tercih edilir"
+    },
+    {
+      "name": "Serdar Tekin",
+      "rating": 5,
+      "text": "Kilis tava ve belen tava yedik yemekler baya lezzetliydi hizmet güzel ve çalışanlar nazik, güler yüzlüydü teşekkür ediyoruz."
+    },
+    {
+      "name": "Ahmet Tanrıkulu",
+      "rating": 5,
+      "text": "Yemekler oldukça lezzetli ve doyurucu. Misafirperlikleri için çok teşekkürler. Diyarbakırdan geldik ve çok güzel agirlandik"
+    },
+    {
+      "name": "Ceyhun DERİN",
+      "rating": 5,
+      "text": "Lahmacun yedim Antep'te yediğim en güzel lahmacundu çıtır çıtır ve içi dolu 2 adet lahmacun bir kişiyi rahat doyuruyor"
+    },
+    {
+      "name": "Mustafa Seven",
+      "rating": 5,
+      "text": "Antep’te yediğim en iyi ciğer dürümü burada yedim. Çalışanlar ilgili ve güler yüzlü hizmet mükemmel. Tavsiye ederim."
+    },
+    {
+      "name": "S. T.",
+      "rating": 5,
+      "text": "Butik, gürültülü olmayan bir mekan. İlgi alakalarından dolayı teşekkür ederim. Lezzet, hizmet, herşey çok güzeldi."
+    },
+    {
+      "name": "Batu Han",
+      "rating": 5,
+      "text": "Herkesin Mutlaka Gitmesi Gereken Bir Yer Hizmetleri Güzeldi İlgi Ve Alakaları Lezzetli Yemekler ve Salatalar"
+    },
+    {
+      "name": "SDF K",
+      "rating": 5,
+      "text": "Gerçekten Antep'te yediğim en güzel etlerden fiyatı da uygun porsiyonlarda oldukça doyurucu teşekkür ederim"
+    },
+    {
+      "name": "CATAK CELAL",
+      "rating": 5,
+      "text": "3 kişilik alinazik menu denedik lamacunlar çıtır çıtır ,kebablarıda guzeldi, fiyatta uygun. Tavsiye ederim"
+    },
+    {
+      "name": "İbrahim Halil Kaya",
+      "rating": 5,
+      "text": "Tava yedik kuzu eti kulanıyorlarmış özelikle sordum gercekten çok yumuşak ve güzeldi ellerinize sağlık"
+    },
+    {
+      "name": "Büşra Vural",
+      "rating": 5,
+      "text": "Tek kelime ile harikaaa bir restoran ilgileri lezzetleri mükemmel ellerinize sağlık usta tavacıı 🥰🥰🥰🥰"
+    },
+    {
+      "name": "Bekir Kana",
+      "rating": 5,
+      "text": "Ailece gittiğimiz bu mekanda kebaplar çok lezzetli ve doyurucuydu. Personel ilgili ve güleryüzlüydü."
+    },
+    {
+      "name": "Gezgin gurme",
+      "rating": 5,
+      "text": "Yemek lezzet fiyat performans üstünde fiyat düşük lezzet yerinde ve kaliteli personel güler yüzlü"
+    },
+    {
+      "name": "mustafa kızılyer",
+      "rating": 5,
+      "text": "Tek kelimeyle harika pazar günü çok kalabalıklar onceseinden aramak iyi olur ellerinize saglik"
+    },
+    {
+      "name": "Halime Sena Kartal",
+      "rating": 5,
+      "text": "Bugün gittik çok lezzetliydi,hizmet on numaraydi ilgiliniz ve alakanız için teşekkür ederizz."
+    },
+    {
+      "name": "Eda Evci",
+      "rating": 5,
+      "text": "Gayet güzel serin yemekleri lezzetli fiyatları da uygun kesinlikle uğramanız gereken bir yer"
+    },
+    {
+      "name": "Yusuf İnan Nakipoğlu",
+      "rating": 5,
+      "text": "On numara lezzet ve hizmet var .Tavanın lezzeti ve kıvamı çok iyi.Baya güzel bir yemek yedik"
+    },
+    {
+      "name": "Emir Sayko",
+      "rating": 5,
+      "text": "Hem lezzetli hem kibar bir işletme gerçekten paranız boşa gitmez denemenizi mutlaka öneririm"
+    },
+    {
+      "name": "Ömer",
+      "rating": 5,
+      "text": "Ellerinize sağlik ilgi ve alaka 10 üzerinden 9.9 0.1 kırdım oda nazarı olsun :) yesek ürker"
+    },
+    {
+      "name": "Zahit Dursun",
+      "rating": 5,
+      "text": "Kendi mekanlarının kıymetini bilen ilgili misafir Perver yemekleride gayet lezzetli bir yer"
+    },
+    {
+      "name": "nisa altıntuğ",
+      "rating": 5,
+      "text": "Biz çok beğendik umarım bozmazlar. Çok lezizdi. Eli böğründe tatık sizde deneyebilirsiniz."
+    },
+    {
+      "name": "Cansu Nur",
+      "rating": 5,
+      "text": "Yogurtlu kebabı kuşbaşılı pidesi ve urfa kebabı deneyimledik harikaydı gerçekten muhteşem"
+    },
+    {
+      "name": "ŞEVVAL ÖZDEŞ",
+      "rating": 5,
+      "text": "Hizmet çok iyi. Yemekleri çok lezzetli. Hijyen bir restaurant. Karakavurmayı öneriyorum."
+    },
+    {
+      "name": "Adnan Berber",
+      "rating": 5,
+      "text": "Mekan harika yemekler ve çalışan arkadaşlar cok güler yüzlü tesekkur ederim cok begendım"
+    },
+    {
+      "name": "özcan pehlivan",
+      "rating": 5,
+      "text": "Antep’e geldim gayet güzel lezzet. Ustanın ellerine sağlık. Doymadan kalkmak yok diyor"
+    },
+    {
+      "name": "Bülent TEYMUR",
+      "rating": 5,
+      "text": "Pide ve tava çeşitleri güzel. Personel ilgili. Otopark problemi yok.Tavsiye ediyorum."
+    },
+    {
+      "name": "Sarı Su",
+      "rating": 5,
+      "text": "servis cok profosyonel harika bir ekip yemeklere denilecek söz yok ellerinize saglık"
+    },
+    {
+      "name": "Serhat",
+      "rating": 5,
+      "text": "Ailece gittik çok ilgili ve Güleryüzlü misafir edildik Kesinlikle tavsiye ediyorum."
+    },
+    {
+      "name": "vedat arslan",
+      "rating": 5,
+      "text": "kalite tesaduf değildir herzamnki gibi herşey çok güzeldi teşekürler usta tavacı"
+    },
+    {
+      "name": "Batuhan Karaca",
+      "rating": 5,
+      "text": "Beytiyi yemenizi öneririm beyti çok güzeldi ve servis gayet hizliydi kesin gelin"
+    },
+    {
+      "name": "Bot Tim",
+      "rating": 5,
+      "text": "2 kisilik kac kac tane sis kebaba 1400 tl verdik super bir yer lezzetli ve ucuz"
+    },
+    {
+      "name": "Saliha Akhan",
+      "rating": 5,
+      "text": "Herşey cok guzel tam aile yeri servisleri hizli cok beğendik artik favorimsiniz"
+    },
+    {
+      "name": "İpek Uysal",
+      "rating": 5,
+      "text": "Sevgililer günü mezunuz çok güzeldi ellerinize sağlık çiçekler için teşekkürler"
+    },
+    {
+      "name": "Sevim Yılmaz",
+      "rating": 5,
+      "text": "Yemeklerin lezzeti ve tüm ekibin güleryüzü çok güzeldi emeklerinize sağlık 🙏🏻🌟"
+    },
+    {
+      "name": "isra ozdes",
+      "rating": 5,
+      "text": "Gayet lezzetliydi fiyatlar çok uygundu verilen hizmet ve ilgi alaka çok iyiydi"
+    },
+    {
+      "name": "Yalçın Yıldırım",
+      "rating": 5,
+      "text": "Mekan temiz tava mükemmel hellede önden gelen fındık lahmacun çok lezzetliydi"
+    },
+    {
+      "name": "Ali Kaya",
+      "rating": 5,
+      "text": "Usta tavacı ellerine sağlık yemekler çok güzeldi mekan sakin güzel bir yerdir"
+    },
+    {
+      "name": "Serhan Kanevetci",
+      "rating": 5,
+      "text": "Etlerin lezzeti güzel ,sunum harika saç tavanın yanındaki kaşarlı ekmek nefis"
+    },
+    {
+      "name": "Oğulcan Sözeri",
+      "rating": 5,
+      "text": "Aldığı paranın hakkını veren sayılı işletmelerden hizmet lezzet muazzam"
+    },
+    {
+      "name": "Ahmet Baran",
+      "rating": 5,
+      "text": "Ailece geldik yemekleri olsun Güler yüzleri olsun 4 4lüktü çok beyendik"
+    },
+    {
+      "name": "taner güven",
+      "rating": 5,
+      "text": "Aileniz veya arkadaşlarınız ile mutlaka buradaki tatları denemelisiniz."
+    },
+    {
+      "name": "Mahmut Akman",
+      "rating": 5,
+      "text": "Güler yüzlü hizmez ve lezzetli yemekleri ile gidilmesi gereken bir yer"
+    },
+    {
+      "name": "Büşra Ciftci",
+      "rating": 5,
+      "text": "Kebap çeşitleri gayet güzeldi servis hizliydi elinize emiginize sağlık"
+    },
+    {
+      "name": "Harun Kıcıkoğlu",
+      "rating": 5,
+      "text": "Fiyatlar uygun yemekler lezzetli tam bir aile ortamında gidilecek yer"
+    },
+    {
+      "name": "özlem yaman",
+      "rating": 5,
+      "text": "Gayet lezzetliydi. Çalışanlar da çok ilgili ve güler yüzlüydüler."
+    },
+    {
+      "name": "Hazal Karaca",
+      "rating": 5,
+      "text": "Yeni Yemekler çok lezzetliydi, mekanda çok temizdi,elinize sağlık"
+    },
+    {
+      "name": "Zen Star",
+      "rating": 5,
+      "text": "calısanlar cok nazikk yemekleri özellikle tavugu çok lezzetli"
+    },
+    {
+      "name": "Leyla Arslan",
+      "rating": 5,
+      "text": "Ellerinize sağlık her şey çok güzel ve çok nazik ve kibarlard"
+    },
+    {
+      "name": "Sinan Hoca Matematik",
+      "rating": 5,
+      "text": "2. gelişimiz her şey için teşekkür ederiz. Daha nicelerine😊"
+    },
+    {
+      "name": "Nihal Karaca",
+      "rating": 5,
+      "text": "Lahmacun hem fiyat olarak uygun hem de çıtır ve lezzetliydi"
+    },
+    {
+      "name": "Ali Bıçakçı",
+      "rating": 5,
+      "text": "Yemekleri çok güzel çalışanlar güler yüzlü ellerine sağlık"
+    },
+    {
+      "name": "Muhammed Buluz",
+      "rating": 5,
+      "text": "Harika bir mekan. Mükemmel üzeri lezzet. Muhteşem hizmet."
+    },
+    {
+      "name": "Elifnisa",
+      "rating": 5,
+      "text": "Biz gsb kampı ile geldik gayet güzeldi tansiye ediyoruz"
+    },
+    {
+      "name": "Sena Yağmur",
+      "rating": 5,
+      "text": "çalışanlar çok nazikti yemekler de çok lezizdi bayıldım"
+    },
+    {
+      "name": "Kadir Halhalli",
+      "rating": 5,
+      "text": "Tadıyla lezzetiyle hizmetiyle mükemmel 🤌🤌🤌 ve çok uygun"
+    },
+    {
+      "name": "Hüseyin Şimşek",
+      "rating": 5,
+      "text": "Hizmet çok güzeldi yemekler harikaydı ellerinize saglik"
+    },
+    {
+      "name": "Büşra Kaya",
+      "rating": 5,
+      "text": "Herkese tavsiye ediyorum harika bi akşam yemeği yedik🌿"
+    },
+    {
+      "name": "Ali burak Şahin",
+      "rating": 5,
+      "text": "çok beğendim ellerinize sağlık herkese tavsiye ederim"
+    },
+    {
+      "name": "A27 27A",
+      "rating": 5,
+      "text": "Olumzusu eleştirmek gibi güzeli taktir etmekte var."
+    },
+    {
+      "name": "Светлана Сирова",
+      "rating": 5,
+      "text": "Дуже смачно! Замовили мʼясо. Швидко і дуже смачно."
+    },
+    {
+      "name": "deniz kerem",
+      "rating": 5,
+      "text": "herşey çok güzeldi,lezzet de hizmet de 10 numara."
+    },
+    {
+      "name": "Cihan TAÇLI",
+      "rating": 5,
+      "text": "Yiyebileceğiniz en iyi kilis tava, servis hızlı."
+    },
+    {
+      "name": "Elif Sener",
+      "rating": 5,
+      "text": "Yiyecekleri beğendim, güzeldi herkese öneririm.."
+    },
+    {
+      "name": "Tolga Kiraz",
+      "rating": 5,
+      "text": "İlgi ve alaka çok iyi di mükemmel bir Restaurant"
+    },
+    {
+      "name": "Evo X Z",
+      "rating": 5,
+      "text": "Asılsız saçma sapan yorumlara itibar etmeyiniz."
+    },
+    {
+      "name": "ibrahim koruyucu",
+      "rating": 5,
+      "text": "Ambiyans ve hizmet cok iyi ellerinize sağlık"
+    },
+    {
+      "name": "gül sarıfakıoğlu",
+      "rating": 5,
+      "text": "Kaliteli ve ucuz yöresel yemeğin tek adresi"
+    },
+    {
+      "name": "Cuma Fidan",
+      "rating": 5,
+      "text": "Mekan cok güzel ve yemekleri zok lezzetli"
+    },
+    {
+      "name": "Abdullah Çınar",
+      "rating": 5,
+      "text": "Tavalar cok guzel di elllerinize saglik"
+    },
+    {
+      "name": "Erdal homan",
+      "rating": 5,
+      "text": "Hizmet 10/10 Yemek 10/10 Atmosfer 10/10"
+    },
+    {
+      "name": "Fadile Halhalli",
+      "rating": 5,
+      "text": "Herşey mükemmel herkese tavsiye ederim"
+    },
+    {
+      "name": "Kocaelispor",
+      "rating": 5,
+      "text": "Çok güzeldi bayıldık elinize sağlık"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Usta Tavacı",
+  "description": "Gaziantep Şehitkamil'de ustalıkla hazırlanan Kilis tava, Belen tava, eli böğründe, lahmacun ve kebap çeşitleri. Menüyü inceleyin, kendi sofranızı oluşturun ve WhatsApp üzerinden sipariş verin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
