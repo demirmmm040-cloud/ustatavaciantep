@@ -1,10 +1,7 @@
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 import { ASSETS, BUSINESS } from '../data/restaurant';
-import { buildQuickWhatsAppUrl } from '../utils/whatsapp';
 
 export function HeroSection() {
-  const whatsappUrl = buildQuickWhatsAppUrl();
-
   return (
     <section
       id="top"
@@ -64,12 +61,10 @@ export function HeroSection() {
             </a>
 
             <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={BUSINESS.phoneHref}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#FAF7F0]/45 bg-[#12110F]/45 px-6 py-3 text-sm font-semibold text-[#FAF7F0] backdrop-blur-sm transition-colors duration-150 hover:border-[#F2C21A] hover:text-[#F2C21A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C21A] sm:text-base"
             >
-              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Hemen Sipariş Ver</span>
             </a>
           </div>
