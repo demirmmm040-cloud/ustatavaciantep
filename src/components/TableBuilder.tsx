@@ -416,8 +416,7 @@ export function TableBuilder({ onAddTableToCart }: TableBuilderProps) {
                 </span>
               </div>
               <p className="mt-1 text-right text-xs tabular-nums text-[#595247]">
-                Kişi başı ortalama ~{formatTL(perPersonEstimate)} · Örnek
-                fiyatlardır
+                Kişi başı ortalama ~{formatTL(perPersonEstimate)}
               </p>
 
               <div className="mt-5 flex flex-col gap-2.5">

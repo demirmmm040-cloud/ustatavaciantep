@@ -26,16 +26,13 @@ export function buildWhatsAppOrderUrl(params: {
     });
 
     lines.push('');
-    lines.push(`Tahmini Toplam: ${formatTL(total)}`);
+    lines.push(`Toplam: ${formatTL(total)}`);
   }
 
   if (note && note.trim().length > 0) {
     lines.push('');
     lines.push(`Sipariş Notu: ${note.trim()}`);
   }
-
-  lines.push('');
-  lines.push('Not: Fiyatlar güncellenebilir örnek tutarlar üzerinden hesaplanmıştır.');
 
   const text = encodeURIComponent(lines.join('\n'));
   return `https://wa.me/${BUSINESS.whatsappNumber}?text=${text}`;

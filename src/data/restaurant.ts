@@ -1,11 +1,12 @@
 export type MenuCategoryId =
-  | 'tavalar'
+  | 'kelle-paca-beyran'
+  | 'ara-sicak'
   | 'kebaplar'
-  | 'lahmacunlar'
-  | 'pideler'
-  | 'durumler'
-  | 'izgaralar'
-  | 'corbalar'
+  | 'durum'
+  | 'tava'
+  | 'special'
+  | 'firin'
+  | 'tatli'
   | 'icecekler';
 
 export interface MenuCategory {
@@ -13,25 +14,43 @@ export interface MenuCategory {
   label: string;
 }
 
+export interface MenuVariant {
+  id: string;
+  label: string;
+  price: number;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
   category: MenuCategoryId;
   description: string;
-  /** Ürün detayında gösterilecek hazırlık / içerik bilgisi */
+  /** Ürün detay penceresinde gösterilecek içerik / hazırlık açıklaması */
   details: string;
-  /** Porsiyon bilgisi (ör. "1 Porsiyon", "1 Adet", "300 ml") */
+  /** Porsiyon bilgisi (ör. "1 Porsiyon", "1 Adet", "2 Kişilik") */
   portion: string;
-  /** Düzenlenebilir örnek fiyat (TL). Güncellemek için bu değeri değiştirmeniz yeterlidir. */
+  /** Tek fiyatlı ürünlerde veya varyantlı ürünlerde başlangıç fiyatı (TL) */
   price: number;
-  /** Öne çıkan lezzetler vitrininde gösterilsin mi? */
-  featured?: boolean;
-  /** Ürün fotoğrafı yolu. Görsel tanımlanmamış ikincil ürünler editoryal kart olarak sunulur. */
+  /** Alt seçenek / varyant listesi (ör. Kıyma / Kuşbaşı / Karışık) */
+  variants?: MenuVariant[];
+  /** Menü fotoğrafı (kullanıcı tarafından sağlandıkça buraya eklenir) */
   image?: string;
   imageAlt?: string;
-  /** Ürün karakteri (isteğe bağlı sade metin) */
+  /** İsteğe bağlı acılık notu */
   spiceNote?: 'Acısız' | 'Orta Acılı' | 'Acılı';
-  /** Restoranın taş fırın spesiyali mi? */
+  /** Taş fırın ürünü mü? */
+  stoneOven?: boolean;
+}
+
+export interface FeaturedShowcaseItem {
+  id: string;
+  name: string;
+  description: string;
+  details: string;
+  portion: string;
+  image: string;
+  imageAlt: string;
+  spiceNote?: 'Acısız' | 'Orta Acılı' | 'Acılı';
   stoneOven?: boolean;
 }
 
@@ -63,8 +82,7 @@ export const ASSETS = {
 
 /**
  * AVANTAJLI SİPARİŞ HATTI (Tek Ayar Noktası):
- * Özel sipariş hattı / telefon numarasını değiştirmek için yalnızca aşağıdaki
- * `rawNumber` ve `displayNumber` alanlarını güncellemeniz yeterlidir.
+ * Özel sipariş hattı numarasını değiştirmek için yalnızca aşağıdaki alanları güncellemeniz yeterlidir.
  */
 export const ADVANTAGE_ORDER_LINE = {
   rawNumber: '905518460839',
@@ -108,35 +126,18 @@ export const BUSINESS = {
   ],
 } as const;
 
-export const MENU_CATEGORIES: MenuCategory[] = [
-  { id: 'tavalar', label: 'Tavalar ve Spesiyaller' },
-  { id: 'kebaplar', label: 'Kebaplar' },
-  { id: 'lahmacunlar', label: 'Lahmacunlar' },
-  { id: 'pideler', label: 'Pideler' },
-  { id: 'durumler', label: 'Dürümler' },
-  { id: 'izgaralar', label: 'Izgaralar' },
-  { id: 'corbalar', label: 'Çorbalar' },
-  { id: 'icecekler', label: 'İçecekler' },
-];
-
 /**
- * MENÜ FİYATLARI:
- * Aşağıdaki fiyatlar ilk kurulum için düzenlenebilir örnek fiyatlardır.
- * Gerçek şube fiyatlarınızı güncellemek için ilgili ürünün `price` değerini değiştirmeniz yeterlidir.
+ * ÖNE ÇIKAN LEZZETLER (Lezzet Rehberi — menü değişikliklerinden bağımsız korunur)
  */
-export const MENU_ITEMS: MenuItem[] = [
-  // TAVALAR VE SPESİYALLER
+export const FEATURED_SHOWCASE_ITEMS: FeaturedShowcaseItem[] = [
   {
     id: 'kilis-tava',
     name: 'Kilis Tava',
-    category: 'tavalar',
     description:
       'Patlıcan yatağında ince zırh kıyması, közlenmiş biber, domates ve sarımsakla taş fırında pişirilen klasik tava.',
     details:
       'Geleneksel bakır ve sac tepsilerde ince açılmış zırh kıyması; taze domates, sivri biber, bütün sarımsak ve köz patlıcan eşliğinde odun ateşli taş fırında kendi suyunda pişirilir. Sıcak tırnak pide ve yeşillik ile servis edilir.',
     portion: '1 Porsiyon',
-    price: 390,
-    featured: true,
     image: ASSETS.kilisTava,
     imageAlt: 'Taş fırından çıkmış köz domates ve biberli Kilis Tava',
     spiceNote: 'Orta Acılı',
@@ -145,14 +146,11 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'belen-tava',
     name: 'Belen Tava',
-    category: 'tavalar',
     description:
       'Kuşbaşı et, arpacık soğan, biber, domates ve sarımsakla kendi suyunda fırınlanan nefis tava.',
     details:
       'Özenle doğranmış yumuşacık kuzu kuşbaşı; yeşil biber, kapya biber, olgun domates, sarımsak ve baharat dengesiyle yüksek ısılı taş fırında suyunu kaybetmeden ağır ağır pişirilir.',
     portion: '1 Porsiyon',
-    price: 420,
-    featured: true,
     image: ASSETS.belenTava,
     imageAlt: 'Sıcak tepside arpacık soğanlı ve biberli Belen Tava',
     spiceNote: 'Orta Acılı',
@@ -161,14 +159,11 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'eli-bogrunde',
     name: 'Eli Böğründe',
-    category: 'tavalar',
     description:
       'Kuzu kuşbaşı etin domates, biber, sarımsak ve kuyruk yağı dokunuşuyla taş fırında ağır pişmiş hali.',
     details:
       'Her bölümü tepsiye ayrı ayrı yerleştirilen taze kuzu eti, doğranmış domates, sivri biber ve sarımsakla odun fırınında lokum kıvamına gelene dek pişirilir. Lavaşı ve sumaklı soğanı ile sunulur.',
     portion: '1 Porsiyon',
-    price: 430,
-    featured: true,
     image: ASSETS.eliBogrunde,
     imageAlt: 'Domates, biber ve sarımsak bölmeleriyle taş fırında pişmiş Eli Böğründe',
     spiceNote: 'Acısız',
@@ -177,366 +172,738 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'sac-tava',
     name: 'Sac Tava',
-    category: 'tavalar',
     description:
       'Yüksek ateşte sac üzerinde sotelenmiş kuşbaşı et, ince kıyılmış biber, domates ve taze baharatlar.',
     details:
       'Kızgın sac tavada hızlı mühürlenen dana veya kuzu kuşbaşı et; doğranmış sivri biber, domates ve Antep pul biberiyle lezzetlendirilir, sıcak sıcak servis edilir.',
     portion: '1 Porsiyon',
-    price: 410,
-    featured: true,
     image: ASSETS.sacTava,
     imageAlt: 'Çift kulplu döküm sac tavada biberli ve domatesli Sac Tava',
     spiceNote: 'Orta Acılı',
   },
   {
-    id: 'tepsi-kebabi',
-    name: 'Tepsi Kebabı',
-    category: 'tavalar',
-    description:
-      'Baharatlı zırh kıyması, maydanoz ve kapya biberin fırında salça sosuyla buluştuğu geleneksel tepsi.',
-    details:
-      'İnce çekilmiş yağlı kıyma, taze maydanoz ve köz biberlerle yoğrularak tepsiye yayılır; biber salçalı sos ve bütün sebzelerle odun ateşinde kızartılır.',
-    portion: '1 Porsiyon',
-    price: 380,
-    image: ASSETS.tepsiKebabi,
-    imageAlt: 'Salça soslu, soğan ve köz sebzeli Tepsi Kebabı',
-    spiceNote: 'Orta Acılı',
-    stoneOven: true,
-  },
-  {
-    id: 'firin-beyti',
-    name: 'Fırın Beyti',
-    category: 'tavalar',
-    description:
-      'Lavaşla sarılıp dilimlenen kebap, domates sosu ve yoğurt eşliğinde taş fırında üzeri kızartılarak sunulur.',
-    details:
-      'Zırh kıymasından hazırlanan acısız veya orta acılı kebap ince lavaşa sarılır, taş fırında tereyağlı domates sosu gezdirilerek pişirilir ve çırpılmış süzme yoğurtla servis edilir.',
-    portion: '1 Porsiyon',
-    price: 410,
-    featured: true,
-    image: ASSETS.firinBeyti,
-    imageAlt: 'Domates soslu ve süzme yoğurtlu Fırın Beyti',
-    spiceNote: 'Acısız',
-    stoneOven: true,
-  },
-
-  // KEBAPLAR
-  {
     id: 'alinazik',
     name: 'Alinazik',
-    category: 'kebaplar',
     description:
       'Közlenmiş patlıcan ve sarımsaklı yoğurt yatağında, tereyağlı ve biberli lokum kuşbaşı kebap.',
     details:
       'Gaziantep mutfağının baş tacı Alinazik; odun ateşinde közlenen patlıcanların sarımsaklı süzme yoğurtla ezilip üzerine zırh veya kuşbaşı kuzu etinin kızgın tereyağı ve pul biberle gezdirilmesiyle hazırlanır.',
     portion: '1 Porsiyon',
-    price: 440,
-    featured: true,
     image: ASSETS.alinazik,
     imageAlt: 'Köz patlıcanlı yoğurt üzerinde tereyağlı Alinazik Kebabı',
     spiceNote: 'Orta Acılı',
   },
   {
-    id: 'adana-kebap',
-    name: 'Adana Kebap',
-    category: 'kebaplar',
-    description:
-      'Acı biber ve kuyruk yağıyla zırhta çekilmiş el kıyması, kömür ateşinde köz sebzelerle.',
-    details:
-      'Geleneksel geniş demir şişe saplanan baharatlı zırh kıyması meşe kömüründe pişirilir. Köz domates, biber, sumaklı soğan ve tırnak pide eşliğinde servis edilir.',
-    portion: '1 Porsiyon',
-    price: 360,
-    spiceNote: 'Acılı',
-  },
-  {
-    id: 'urfa-kebap',
-    name: 'Urfa Kebap',
-    category: 'kebaplar',
-    description:
-      'Acısız, sade et lezzetini ön plana çıkaran zırh kıyması kebap, sıcak lavaş ve yeşillikle.',
-    details:
-      'Acı sevmeyenler için yalnızca tuz ve özel kıyma oranıyla hazırlanan kebap, ağır köz ateşinde sululuğunu koruyarak pişirilir.',
-    portion: '1 Porsiyon',
-    price: 360,
-    spiceNote: 'Acısız',
-  },
-  {
-    id: 'patlicanli-kebap',
-    name: 'Patlıcanlı Kebap',
-    category: 'kebaplar',
-    description:
-      'Taze kemer patlıcan dilimleri ve zırh kıymasının sıra sıra dizilip odun ateşinde piştiği Antep klasiği.',
-    details:
-      'Patlıcanın isli tadı ve etin suyunun birbirine karıştığı kebap, közlenmiş biber ve domatesle birlikte sıcak servis edilir.',
-    portion: '1 Porsiyon',
-    price: 420,
-    spiceNote: 'Acısız',
-    stoneOven: true,
-  },
-  {
-    id: 'karisik-kebap',
-    name: 'Karışık Kebap Tabağı',
-    category: 'kebaplar',
-    description:
-      'Kıyma kebap, kuşbaşı, kanat ve köz sebzelerden oluşan doyurucu paylaşım tabağı.',
-    details:
-      'Usta Tavacı ocağının en sevilen ızgara ve kebap çeşitlerini tek tabakta bir araya getirir; tırnak pide ve mezelerle servis edilir.',
-    portion: '1 Porsiyon',
-    price: 560,
-    spiceNote: 'Orta Acılı',
-  },
-
-  // LAHMACUNLAR
-  {
     id: 'sarimsakli-antep-lahmacun',
     name: 'Sarımsaklı Antep Lahmacun',
-    category: 'lahmacunlar',
     description:
       'İncecik çıtır hamur üzerinde sarımsak, maydanoz, biber ve zırh kıymalı gerçek Antep lahmacunu.',
     details:
       'Soğan yerine sarımsakla hazırlanan geleneksel Gaziantep harcı, taş fırının kızgın zemininde kenarları çıtırlaşana kadar pişirilir. Bol maydanoz ve limonla servis edilir.',
     portion: '1 Adet',
-    price: 115,
-    featured: true,
     image: ASSETS.antepLahmacun,
     imageAlt: 'Taş fırında pişmiş çıtır Sarımsaklı Antep Lahmacun',
     spiceNote: 'Orta Acılı',
     stoneOven: true,
   },
   {
-    id: 'klasik-lahmacun',
-    name: 'Klasik Soğanlı Lahmacun',
-    category: 'lahmacunlar',
-    description:
-      'İnce hamur, dengeli baharatlı kıyma ve taze sebze harcıyla taş fırından çıtır lahmacun.',
-    details:
-      'Günlük hazırlanan mayasız hamur elde incecik açılır, taş fırında dakikalar içinde pişirilerek sıcak paketlenir.',
-    portion: '1 Adet',
-    price: 110,
-    image: ASSETS.lahmacunPide,
-    imageAlt: 'Taş fırından çıkmış lahmacun ve pide sunumu',
-    spiceNote: 'Acısız',
-    stoneOven: true,
-  },
-  {
-    id: 'acili-lahmacun',
-    name: 'Acılı Antep Lahmacun',
-    category: 'lahmacunlar',
-    description:
-      'İpek pul biber ve acı kapya biberle zenginleştirilmiş, çıtır taş fırın lahmacunu.',
-    details:
-      'Gaziantep acısını sevenler için özel biber oranı ile harmanlanmış harç; limon, nane ve maydanoz eşliğinde sunulur.',
-    portion: '1 Adet',
-    price: 120,
-    spiceNote: 'Acılı',
-    stoneOven: true,
-  },
-
-  // PİDELER
-  {
     id: 'kusbasili-pide',
     name: 'Kuşbaşılı Pide',
-    category: 'pideler',
     description:
       'Doğranmış kuzu eti, yeşil biber ve olgun domateslerle taş fırında altın renginde pişmiş pide.',
     details:
       'İnce kenarlı elde açılan hamurun üzerine bol kuzu kuşbaşı ve doğranmış sebzeler yayılır, taş fırından çıkar çıkmaz kenarları hafifçe tereyağlanır.',
     portion: '1 Porsiyon',
-    price: 330,
-    featured: true,
     image: ASSETS.kusbasiliPide,
     imageAlt: 'Taş fırında kızarmış dilimlenmiş Kuşbaşılı Pide',
     spiceNote: 'Acısız',
     stoneOven: true,
   },
   {
-    id: 'kasarli-kusbasili-pide',
-    name: 'Kaşarlı Kuşbaşılı Pide',
-    category: 'pideler',
+    id: 'firin-beyti',
+    name: 'Fırın Beyti',
     description:
-      'Taş fırında erimiş taze kaşar peyniri ve yumuşak kuşbaşı etin doyurucu buluşması.',
+      'Lavaşla sarılıp dilimlenen kebap, domates sosu ve yoğurt eşliğinde taş fırında üzeri kızartılarak sunulur.',
     details:
-      'Kuşbaşılı pidenin fırından çıkmadan hemen önce bol rendelenmiş kaşar peyniriyle buluşturulmasıyla hazırlanır.',
+      'Zırh kıymasından hazırlanan acısız veya orta acılı kebap ince lavaşa sarılır, taş fırında tereyağlı domates sosu gezdirilerek pişirilir ve çırpılmış süzme yoğurtla servis edilir.',
     portion: '1 Porsiyon',
-    price: 355,
+    image: ASSETS.firinBeyti,
+    imageAlt: 'Domates soslu ve süzme yoğurtlu Fırın Beyti',
     spiceNote: 'Acısız',
     stoneOven: true,
   },
+];
+
+export const MENU_CATEGORIES: MenuCategory[] = [
+  { id: 'kelle-paca-beyran', label: 'Kelle Paça ile Beyran' },
+  { id: 'ara-sicak', label: 'Ara Sıcak' },
+  { id: 'kebaplar', label: 'Kebaplar' },
+  { id: 'durum', label: 'Dürüm' },
+  { id: 'tava', label: 'Tava' },
+  { id: 'special', label: 'Special' },
+  { id: 'firin', label: 'Fırın' },
+  { id: 'tatli', label: 'Tatlı' },
+  { id: 'icecekler', label: 'İçecekler' },
+];
+
+/**
+ * USTA TAVACI GÜNCEL DİJİTAL MENÜSÜ
+ * Her ürünün `image` alanı, sağlayacağınız ürün fotoğraflarıyla doğrudan doldurulmaya hazırdır.
+ */
+export const MENU_ITEMS: MenuItem[] = [
+  // 1. KELLE PAÇA İLE BEYRAN
   {
-    id: 'kiymali-pide',
-    name: 'Kıymalı Pide',
-    category: 'pideler',
-    description:
-      'Baharatlı zırh kıyması, ince kıyılmış domates ve biberle hazırlanan çıtır taş fırın pidesi.',
-    details:
-      'Sade, dengeli baharatlı kıyma harcı ile her gün taze yoğrulan hamurdan taş fırında pişirilir.',
+    id: 'kelle-paca',
+    name: 'Kelle Paça',
+    category: 'kelle-paca-beyran',
+    description: 'Geleneksel usulde uzun süre kaynatılmış, sıcak servis edilen şifalı kelle paça.',
+    details: 'Sarımsak, sirke ve baharat eşliğinde sıcak olarak servis edilir.',
     portion: '1 Porsiyon',
     price: 300,
-    spiceNote: 'Orta Acılı',
-    stoneOven: true,
   },
   {
-    id: 'karisik-pide',
-    name: 'Karışık Pide',
-    category: 'pideler',
-    description:
-      'Kuşbaşı, kıyma ve taze kaşar peynirinin tek pidede birleştiği zengin taş fırın lezzeti.',
-    details:
-      'Tek pidede birden fazla tadı bir arada isteyenler için özenle hazırlanır, dilimlenmiş olarak servis edilir.',
+    id: 'beyran',
+    name: 'Beyran',
+    category: 'kelle-paca-beyran',
+    description: 'Gaziantep usulü yüksek ateşte hazırlanan, bol etli ve pirinçli gerçek beyran.',
+    details: 'Uzun saatler ağır ateşte pişen kuzu eti, pirinç, sarımsak, biber ve et suyu ile bakır sahanda kaynatılarak servis edilir.',
     portion: '1 Porsiyon',
-    price: 370,
-    spiceNote: 'Acısız',
-    stoneOven: true,
+    price: 350,
+    spiceNote: 'Orta Acılı',
   },
 
-  // DÜRÜMLER
+  // 2. ARA SICAK
   {
-    id: 'adana-durum',
-    name: 'Adana Kebap Dürüm',
-    category: 'durumler',
+    id: 'mercimek-corba',
+    name: 'Mercimek Çorba',
+    category: 'ara-sicak',
+    description: 'Günlük taze hazırlanan sıcak süzme mercimek çorbası (Tam veya Az seçenekli).',
+    details: 'İsteğe göre limon ve pul biber eşliğinde sıcak servis edilir.',
+    portion: 'Tam / Az',
+    price: 100,
+    variants: [
+      { id: 'tam', label: 'Tam', price: 100 },
+      { id: 'az', label: 'Az Çorba', price: 50 },
+    ],
+  },
+  {
+    id: 'findik-lahmacun',
+    name: 'Fındık Lahmacun',
+    category: 'ara-sicak',
+    description: 'Sofraya sıcak başlangıç için çıtır fındık boy lahmacun (Antep veya Urfa).',
+    details: 'Taş fırında ince hamurla pişirilen Antep (sarımsaklı) veya Urfa (soğanlı) fındık lahmacun.',
+    portion: '1 Adet',
+    price: 60,
+    stoneOven: true,
+    variants: [
+      { id: 'antep-findik', label: 'Antep Fındık', price: 60 },
+      { id: 'urfa-findik', label: 'Urfa Fındık', price: 60 },
+    ],
+  },
+  {
+    id: 'tabakalti-lahmacun',
+    name: 'Tabakaltı Lahmacun',
+    category: 'ara-sicak',
+    description: 'Kebap ve tavaların altına özel tabakaltı lahmacun (Antep veya Urfa).',
+    details: 'Taş fırından sıcak çıkan, Antep veya Urfa harçlı tabakaltı lahmacun.',
+    portion: '1 Adet',
+    price: 80,
+    stoneOven: true,
+    variants: [
+      { id: 'antep-tabakalti', label: 'Antep Tabakaltı', price: 80 },
+      { id: 'urfa-tabakalti', label: 'Urfa Tabakaltı', price: 80 },
+    ],
+  },
+  {
+    id: 'patates-kizartmasi',
+    name: 'Patates Kızartması',
+    category: 'ara-sicak',
+    description: 'Altın sarısı çıtır patates kızartması.',
+    details: 'Sıcak ve çıtır olarak servis edilen porsiyon patates kızartması.',
+    portion: '1 Porsiyon',
+    price: 180,
+  },
+  {
+    id: 'patlican-sogurme',
+    name: 'Patlıcan Söğürme',
+    category: 'ara-sicak',
+    description: 'Közlenmiş patlıcan, biber ve domatesin zeytinyağlı sıcak buluşması.',
+    details: 'Meşe közünde pişirilmiş patlıcanların ince doğranıp baharatlarla harmanlanmasıyla hazırlanır.',
+    portion: '1 Porsiyon',
+    price: 100,
+  },
+  {
+    id: 'kiremitte-sarimsak',
+    name: 'Kiremitte Sarımsak',
+    category: 'ara-sicak',
+    description: 'Taş fırında kiremit kapta lokum gibi pişirilmiş bütün sarımsak.',
+    details: 'Kebap ve tavaların en sevilen eşlikçisi; fırında yumuşacık pişirilmiş kiremitte sarımsak.',
+    portion: '1 Porsiyon',
+    price: 150,
+    stoneOven: true,
+  },
+  {
+    id: 'cigkofte',
+    name: 'Çiğköfte',
+    category: 'ara-sicak',
+    description: 'Yeşillik ve limon eşliğinde porsiyon çiğköfte.',
+    details: 'Taze marul, nane ve limonla servis edilen porsiyon çiğköfte.',
+    portion: '1 Porsiyon',
+    price: 150,
+    spiceNote: 'Orta Acılı',
+  },
+
+  // 3. KEBAPLAR
+  {
+    id: 'iki-kisilik-karisik-kebap-menusu',
+    name: 'İki Kişilik Karışık Kebap Menüsü',
+    category: 'kebaplar',
     description:
-      'Taze sıcak lavaş içinde acılı zırh kebap, sumaklı soğan, köz biber ve maydanoz.',
+      '1 şiş kanat, 1 şiş tavuk sarma, 1 şiş kuşbaşı, 1 şiş (acılı ya da acısız) kıyma, 2 adet pirzola, 2 adet Antep fındık lahmacun.',
     details:
-      'Pratik ve doyurucu öğle-akşam seçimi; istek üzerine köz domates ve acı sos ile hazırlanır.',
-    portion: '1 Dürüm',
-    price: 220,
+      'İki kişi için zengin ocakbaşı menüsü: 1 şiş kanat, 1 şiş tavuk sarma, 1 şiş kuşbaşı, 1 şiş (acılı ya da acısız) kıyma, 2 adet pirzola ve 2 adet Antep fındık lahmacun.',
+    portion: '2 Kişilik',
+    price: 1300,
+  },
+  {
+    id: 'kusbasi-kebap',
+    name: 'Kuşbaşı Kebap',
+    category: 'kebaplar',
+    description: 'Meşe kömüründe özenle pişirilmiş yumuşacık kuzu kuşbaşı kebap.',
+    details: 'Közlenmiş domates, biber ve sıcak pide eşliğinde servis edilir.',
+    portion: '1 Porsiyon',
+    price: 700,
+  },
+  {
+    id: 'acili-kiyma',
+    name: 'Acılı Kıyma',
+    category: 'kebaplar',
+    description: 'Acı biberle zırhta hazırlanıp kömür ateşinde pişirilen klasik acılı kıyma kebap.',
+    details: 'Köz sebzeler, sumaklı soğan ve sıcak pide ile servis edilir.',
+    portion: '1 Porsiyon',
+    price: 380,
     spiceNote: 'Acılı',
   },
   {
-    id: 'urfa-durum',
-    name: 'Urfa Kebap Dürüm',
-    category: 'durumler',
-    description:
-      'Acısız zırh kıyması kebap, taze yeşillik ve domatesle sarılmış sıcak lavaş dürüm.',
-    details: 'Ağır ateşte pişirilmiş sade kebap sıcak açık ekmek arasında sarılır.',
-    portion: '1 Dürüm',
-    price: 220,
+    id: 'sade-kiyma',
+    name: 'Sade Kıyma',
+    category: 'kebaplar',
+    description: 'Acısız, sade et lezzetini öne çıkaran zırh kıyması kebap.',
+    details: 'Kömür ateşinde sululuğunu koruyarak pişirilir, sıcak pide ve köz sebzelerle sunulur.',
+    portion: '1 Porsiyon',
+    price: 380,
     spiceNote: 'Acısız',
+  },
+  {
+    id: 'hashas-kebap',
+    name: 'Haşhaş Kebap',
+    category: 'kebaplar',
+    description: 'Geleneksel baharat dengesiyle hazırlanan özel Haşhaş kebap.',
+    details: 'Kömür ateşinde pişirilip sıcak pide ve yeşillik eşliğinde sunulur.',
+    portion: '1 Porsiyon',
+    price: 380,
+  },
+  {
+    id: 'domatesli-kebap',
+    name: 'Domatesli Kebap',
+    category: 'kebaplar',
+    description: 'Taze domateslerle şişte birlikte pişen, sulu ve aromatik kebap.',
+    details: 'Közlenmiş domateslerin suyuyla lezzetlenen kebap sıcak servis edilir.',
+    portion: '1 Porsiyon',
+    price: 400,
+  },
+  {
+    id: 'patlican-kebap',
+    name: 'Patlıcan Kebap',
+    category: 'kebaplar',
+    description: '1 şiş patlıcan ve 1 şiş domatesli kebaptan oluşan doyurucu porsiyon.',
+    details: '1 şiş patlıcanlı kebap ve 1 şiş domatesli kebap olarak köz ateşinde hazırlanır.',
+    portion: '1 Porsiyon',
+    price: 600,
+  },
+  {
+    id: 'tavuk-sarma',
+    name: 'Tavuk Sarma',
+    category: 'kebaplar',
+    description: 'Porsiyon 2 şiş olarak köz ateşinde pişirilen yumuşak tavuk sarma.',
+    details: 'Özel sosla dinlendirilmiş 2 şiş tavuk sarma, köz sebze ve sıcak ekmek ile servis edilir.',
+    portion: 'Porsiyon (2 Şiş)',
+    price: 240,
+  },
+  {
+    id: 'tavuk-kanat',
+    name: 'Tavuk Kanat',
+    category: 'kebaplar',
+    description: 'Dışı kızarmış, içi sulu meşe kömüründe ızgara tavuk kanat.',
+    details: 'Özel marinasyonla közde pişirilen tavuk kanat porsiyonu.',
+    portion: '1 Porsiyon',
+    price: 380,
+  },
+
+  // 4. DÜRÜM
+  {
+    id: 'tavuk-sis-gogusten-durum',
+    name: 'Tavuk Şiş (Göğüsten)',
+    category: 'durum',
+    description: 'Kömürde pişmiş tavuk göğüs şiş, yeşillik ve sıcak lavaş dürüm.',
+    details: 'Taze göğüs etinden hazırlanan tavuk şiş, domates ve yeşillikle sıcak lavaşa sarılır.',
+    portion: '1 Dürüm',
+    price: 95,
   },
   {
     id: 'kusbasi-durum',
     name: 'Kuşbaşı Dürüm',
-    category: 'durumler',
-    description:
-      'Kömürde pişmiş yumuşacık kuzu kuşbaşı, soğan salatası ve köz sebzelerle dürüm.',
-    details: 'Lokum kıvamındaki şiş etleri taze sumaklı soğan ve maydanozla buluşturulur.',
+    category: 'durum',
+    description: 'Kömür ateşinde pişmiş yumuşacık kuşbaşı etten hazırlanan dürüm.',
+    details: 'Sumaklı soğan, maydanoz ve köz biber eşliğinde sıcak lavaş dürüm.',
     portion: '1 Dürüm',
-    price: 250,
-    spiceNote: 'Orta Acılı',
+    price: 350,
   },
   {
-    id: 'tavuk-sis-durum',
-    name: 'Tavuk Şiş Dürüm',
-    category: 'durumler',
-    description:
-      'Özel marine edilmiş kömürde tavuk şiş, yeşillik ve közlenmiş biberle sıcak dürüm.',
-    details: 'Baharatlı yoğurt sosunda dinlendirilen tavuk parçaları köz ateşinde pişirilerek sarılır.',
+    id: 'acili-kiyma-durum',
+    name: 'Acılı Kıyma Dürüm',
+    category: 'durum',
+    description: 'Acılı zırh kıyması kebap, yeşillik ve köz biberle sıcak dürüm.',
+    details: 'Kömürde pişen acılı kıyma kebap taze lavaşa sarılarak servis edilir.',
     portion: '1 Dürüm',
-    price: 195,
+    price: 190,
+    spiceNote: 'Acılı',
+  },
+  {
+    id: 'sade-kiyma-durum',
+    name: 'Sade Kıyma Dürüm',
+    category: 'durum',
+    description: 'Acısız zırh kıyması kebap ve taze garnitürlerle hazırlanan dürüm.',
+    details: 'Acısız kebap sevenler için sıcak lavaş içinde sade kıyma dürüm.',
+    portion: '1 Dürüm',
+    price: 190,
     spiceNote: 'Acısız',
   },
-
-  // IZGARALAR
   {
-    id: 'kuzu-kusbasi-sis',
-    name: 'Kuzu Kuşbaşı Şiş',
-    category: 'izgaralar',
-    description:
-      'Meşe kömüründe sulu pişirilmiş taze kuzu kuşbaşı şiş, köz domates, biber ve pideyle.',
+    id: 'hashas-durum',
+    name: 'Haşhaş Dürüm',
+    category: 'durum',
+    description: 'Özel Haşhaş kebap ile hazırlanan doyurucu sıcak dürüm.',
+    details: 'Közde pişen Haşhaş kebap, yeşillik ve domatesle sıcak lavaşta sunulur.',
+    portion: '1 Dürüm',
+    price: 190,
+  },
+  {
+    id: 'tavuk-sarma-durum',
+    name: 'Tavuk Sarma Dürüm',
+    category: 'durum',
+    description: 'Közde pişmiş tavuk sarma ve taze yeşilliklerle sıcak lavaş dürüm.',
+    details: 'Yumuşacık tavuk sarma parçaları sıcak lavaş içinde servis edilir.',
+    portion: '1 Dürüm',
+    price: 120,
+  },
+  {
+    id: 'cigkofte-durum',
+    name: 'Çiğköfte Dürüm',
+    category: 'durum',
+    description: 'Marul, yeşillik ve nar ekşisi ile hazırlanan çiğköfte dürüm.',
+    details: 'Lavaş arasında taze yeşilliklerle servis edilen pratik çiğköfte dürüm.',
+    portion: '1 Dürüm',
+    price: 80,
+    spiceNote: 'Orta Acılı',
+  },
+
+  // 5. TAVA
+  {
+    id: 'sac-kavurma',
+    name: 'Sac Kavurma',
+    category: 'tava',
+    description: 'Yüksek ateşte sacda sotelenmiş, biber ve domatesli nefis sac kavurma.',
+    details: 'Kızgın sacda mühürlenerek pişirilen lokum et, biber, domates ve baharatlarla sıcak servis edilir.',
+    portion: '1 Porsiyon',
+    price: 590,
+  },
+  {
+    id: 'besni-tava',
+    name: 'Besni Tava',
+    category: 'tava',
+    description: 'Yöresel usulde taş fırında kendi suyunda ağır pişirilmiş Besni tava.',
+    details: 'Seçilmiş et ve taze sebzelerin uyumuyla taş fırında hazırlanan geleneksel Besni tava.',
+    portion: '1 Porsiyon',
+    price: 590,
+    stoneOven: true,
+  },
+  {
+    id: 'kilis-tava',
+    name: 'Kilis Tava',
+    category: 'tava',
+    description: 'Patlıcan yatağında ince zırh kıyması, köz domates, biber ve sarımsakla Kilis tava.',
+    details: 'Odun ateşli taş fırında kendi suyunda pişirilen klasik Kilis tava, sıcak pideyle sunulur.',
+    portion: '1 Porsiyon',
+    price: 390,
+    stoneOven: true,
+  },
+  {
+    id: 'eli-bogrunde',
+    name: 'Eli Böğründe',
+    category: 'tava',
+    description: 'Kuşbaşı et, domates, biber ve sarımsağın tepside ayrı bölmelerde taş fırında piştiği spesiyal.',
+    details: 'Taş fırında ağır ağır lokum kıvamına gelen geleneksel Eli Böğründe.',
+    portion: '1 Porsiyon',
+    price: 590,
+    stoneOven: true,
+  },
+  {
+    id: 'kusbasi-kasar-tava',
+    name: 'Kuşbaşı Kaşar Tava',
+    category: 'tava',
+    description: 'Taş fırında pişen kuşbaşı tava üzerinde kızarmış bol kaşar peyniri.',
+    details: 'Yumuşacık kuşbaşı et ve sebzelerin fırından çıkmadan eriyen kaşar peyniriyle buluşması.',
+    portion: '1 Porsiyon',
+    price: 650,
+    stoneOven: true,
+  },
+  {
+    id: 'pirzola-tava',
+    name: 'Pirzola Tava',
+    category: 'tava',
+    description: '4 adet kuzu pirzola ile sebzeli taş fırın pirzola tava.',
+    details: '4 adet seçkin pirzola, domates, biber ve sarımsakla taş fırında kendi lezzetinde pişirilir.',
+    portion: '4 Adet Pirzola',
+    price: 800,
+    stoneOven: true,
+  },
+  {
+    id: 'siverek-tava',
+    name: 'Siverek Tava',
+    category: 'tava',
+    description: 'Yöresel baharat ve taze sebzelerle taş fırında pişen Siverek tava.',
+    details: 'Taş fırında suyunu kaybetmeden ağır ağır pişirilen yöresel Siverek tava.',
+    portion: '1 Porsiyon',
+    price: 590,
+    stoneOven: true,
+  },
+  {
+    id: 'belen-tava',
+    name: 'Belen Tava',
+    category: 'tava',
+    description: 'Kuşbaşı et, biber, domates ve sarımsakla kendi sosunda fırınlanan Belen tava.',
+    details: 'Yüksek ısılı taş fırında suyunu koruyarak pişirilen nefis Belen tava.',
+    portion: '1 Porsiyon',
+    price: 590,
+    stoneOven: true,
+  },
+
+  // 6. SPECIAL
+  {
+    id: 'kiremitte-kasarli-tavuk',
+    name: 'Kiremitte Kaşarlı Tavuk',
+    category: 'special',
+    description: 'Kiremit kapta sebzeli tavuk sote üzerinde fırınlanmış erimiş kaşar peyniri.',
+    details: 'Taş fırında kiremit içinde üzeri nar gibi kızartılarak sıcak servis edilir.',
+    portion: '1 Porsiyon',
+    price: 390,
+    stoneOven: true,
+  },
+  {
+    id: 'alti-ezmeli',
+    name: 'Altı Ezmeli',
+    category: 'special',
+    description: 'Közlenmiş domates ve biber ezmesi yatağında kebap (Kıyma, Kuşbaşı veya Karışık).',
+    details: 'Köz domates ve biber ezmesi üzerine tercihinize göre kıyma, kuşbaşı veya karışık kebap ile servis edilir.',
+    portion: '1 Porsiyon',
+    price: 500,
+    variants: [
+      { id: 'kiyma', label: 'Kıyma', price: 500 },
+      { id: 'kusbasi', label: 'Kuşbaşı', price: 800 },
+      { id: 'karisik', label: 'Karışık', price: 650 },
+    ],
+  },
+  {
+    id: 'ali-nazik',
+    name: 'Ali Nazik',
+    category: 'special',
+    description: 'Köz patlıcanlı sarımsaklı yoğurt yatağında tereyağlı kebap (Kıyma, Kuşbaşı veya Karışık).',
+    details: 'Gaziantep mutfağının baş tacı Ali Nazik; seçtiğiniz et türü ve kızgın tereyağı sosuyla hazırlanır.',
+    portion: '1 Porsiyon',
+    price: 550,
+    variants: [
+      { id: 'kiyma', label: 'Kıyma', price: 550 },
+      { id: 'kusbasi', label: 'Kuşbaşı', price: 800 },
+      { id: 'karisik', label: 'Karışık', price: 700 },
+    ],
+  },
+  {
+    id: 'pasa-kebabi',
+    name: 'Paşa Kebabı',
+    category: 'special',
+    description: 'Özel sos ve sunumuyla Usta Tavacı Paşa Kebabı (Kıyma veya Kuşbaşı).',
+    details: 'Tercihinize göre zırh kıyma veya kuzu kuşbaşı ile hazırlanan özel Paşa Kebabı.',
+    portion: '1 Porsiyon',
+    price: 490,
+    variants: [
+      { id: 'kiyma', label: 'Kıyma', price: 490 },
+      { id: 'kusbasi', label: 'Kuşbaşı', price: 600 },
+    ],
+  },
+  {
+    id: 'yogurtlu-kebap',
+    name: 'Yoğurtlu Kebap',
+    category: 'special',
+    description: 'Sıcak pide üzerinde domates soslu ve süzme yoğurtlu kebap (Kıyma veya Kuşbaşı).',
+    details: 'Kızgın tereyağı, domates sosu ve süzme yoğurt eşliğinde kıyma veya kuşbaşı seçenekli.',
+    portion: '1 Porsiyon',
+    price: 550,
+    variants: [
+      { id: 'kiyma', label: 'Kıyma', price: 550 },
+      { id: 'kusbasi', label: 'Kuşbaşı', price: 700 },
+    ],
+  },
+  {
+    id: 'yogurtlu-beyti',
+    name: 'Yoğurtlu Beyti',
+    category: 'special',
+    description: 'Lavaşla sarılıp dilimlenen kebap, domates sosu, tereyağı ve yoğurt eşliğinde.',
+    details: 'Fırınlanmış lavaş sarma beyti, domates sosu ve süzme yoğurtla servis edilir.',
+    portion: '1 Porsiyon',
+    price: 500,
+    stoneOven: true,
+  },
+  {
+    id: 'kasarli-beyti',
+    name: 'Kaşarlı Beyti',
+    category: 'special',
+    description: 'Erimiş kaşar peyniriyle fırınlanmış, soslu ve yoğurtlu özel beyti.',
+    details: 'Lavaş sarma beytinin taş fırında kaşar peyniriyle kızartılmış özel yorumu.',
+    portion: '1 Porsiyon',
+    price: 500,
+    stoneOven: true,
+  },
+  {
+    id: 'kiremitte-kasarli-kebap',
+    name: 'Kiremitte Kaşarlı Kebap',
+    category: 'special',
+    description: 'Kiremit kapta domates soslu kebap üzerinde kızarmış kaşar peyniri.',
+    details: 'Taş fırında kiremit içinde sıcaklığıyla masaya gelen kaşarlı kebap.',
+    portion: '1 Porsiyon',
+    price: 600,
+    stoneOven: true,
+  },
+  {
+    id: 'iki-kisilik-tava-menusu',
+    name: 'İki Kişilik Tava Menüsü',
+    category: 'special',
+    description: '1 Eli Böğründe tava, 1 Kilis tava, 2 adet fındık lahmacun, 2 adet açık ayran.',
     details:
-      'Seçilmiş kuzu etinden hazırlanan şişler, yüksek ateşte dışı hafif mühürlü içi yumuşacık olacak biçimde ızgarada pişirilir.',
-    portion: '1 Porsiyon',
-    price: 410,
-    spiceNote: 'Acısız',
-  },
-  {
-    id: 'izgara-tavuk-kanat',
-    name: 'Izgara Tavuk Kanat',
-    category: 'izgaralar',
-    description:
-      'Biber salçalı sosla marine edilmiş, dışı çıtır içi sulu kömürde tavuk kanat.',
-    details: 'Taze kanatlar özel marinasyon sonrası közde çevrilerek köz sebzelerle sunulur.',
-    portion: '1 Porsiyon',
-    price: 270,
-    spiceNote: 'Orta Acılı',
-  },
-  {
-    id: 'tavuk-sis',
-    name: 'Tavuk Şiş',
-    category: 'izgaralar',
-    description:
-      'Kekik ve hafif baharatla terbiyelenmiş, yumuşacık kömürde tavuk şiş porsiyonu.',
-    details: 'Tırnak pide, bulgur pilavı veya közlenmiş domates-biber eşliğinde servis edilir.',
-    portion: '1 Porsiyon',
-    price: 255,
-    spiceNote: 'Acısız',
+      'İki kişi için hazırlanmış doyurucu tava menüsü: 1 adet Eli Böğründe tava, 1 adet Kilis tava, 2 adet fındık lahmacun ve 2 adet açık ayran.',
+    portion: '2 Kişilik',
+    price: 1000,
+    stoneOven: true,
   },
 
-  // ÇORBALAR
+  // 7. FIRIN
   {
-    id: 'mercimek-corbasi',
-    name: 'Süzme Mercimek Çorbası',
-    category: 'corbalar',
-    description:
-      'Tereyağlı pul biber sosu ve taze limonla servis edilen sıcak başlangıç çorbası.',
-    details: 'Her gün taze kaynatılan mercimek çorbası, kızgın tereyağı ve limon dilimi ile sıcak sunulur.',
-    portion: '1 Kâse',
-    price: 95,
-    spiceNote: 'Acısız',
+    id: 'lahmacun',
+    name: 'Lahmacun',
+    category: 'firin',
+    description: 'Taş fırında çıtır pişmiş Antep veya Urfa lahmacun (sade ve kaşarlı seçeneklerle).',
+    details: 'El açması ince hamur üzerinde taze harçla taş fırında pişirilir; yeşillik ve limonla servis edilir.',
+    portion: '1 Adet',
+    price: 120,
+    stoneOven: true,
+    variants: [
+      { id: 'antep-lahmacun', label: 'Antep Lahmacun', price: 120 },
+      { id: 'urfa-lahmacun', label: 'Urfa Lahmacun', price: 120 },
+      { id: 'antep-kasarli', label: 'Antep Kaşarlı', price: 160 },
+      { id: 'urfa-kasarli', label: 'Urfa Kaşarlı', price: 160 },
+    ],
   },
   {
-    id: 'ezogelin-corbasi',
-    name: 'Ezogelin Çorbası',
-    category: 'corbalar',
-    description:
-      'Gaziantep mutfağının simgesi; nane, pul biber ve bakliyat dengesiyle sıcak Ezogelin.',
-    details: 'Kırmızı mercimek, pirinç, bulgur ve nane aromasıyla ağır ateşte hazırlanır.',
-    portion: '1 Kâse',
-    price: 100,
-    spiceNote: 'Orta Acılı',
+    id: 'karisik-pizza',
+    name: 'Karışık Pizza',
+    category: 'firin',
+    description: 'Taş fırında bol malzemeli ve kaşarlı karışık pizza.',
+    details: 'Günlük hamurla taş fırında çıtır kenarlı olarak hazırlanan karışık pizza.',
+    portion: '1 Porsiyon',
+    price: 380,
+    stoneOven: true,
+  },
+  {
+    id: 'ali-baba-pizza',
+    name: 'Ali Baba Pizza',
+    category: 'firin',
+    description: 'Zengin özel içeriğiyle taş fırından Ali Baba Pizza.',
+    details: 'Usta Tavacı taş fırınında özel malzeme seçimiyle hazırlanan doyurucu pizza.',
+    portion: '1 Porsiyon',
+    price: 500,
+    stoneOven: true,
+  },
+  {
+    id: 'kusbasili-kasarli-pide',
+    name: 'Kuşbaşılı / Kaşarlı Pide',
+    category: 'firin',
+    description: 'Kuzu kuşbaşı etli taş fırın pidesi (Sade Kuşbaşılı veya Kuşbaşı Kaşarlı).',
+    details: 'El açması hamur üzerinde kuzu kuşbaşı ve sebzelerle taş fırında kızartılır.',
+    portion: '1 Porsiyon',
+    price: 400,
+    stoneOven: true,
+    variants: [
+      { id: 'kusbasili-pide', label: 'Kuşbaşılı Pide', price: 400 },
+      { id: 'kusbasi-kasar', label: 'Kuşbaşı Kaşar', price: 450 },
+    ],
+  },
+  {
+    id: 'kiymali-kasarli-pide',
+    name: 'Kıymalı / Kaşarlı Pide',
+    category: 'firin',
+    description: 'Baharatlı kıyma harçlı taş fırın pidesi (Kıymalı veya Kıyma Kaşarlı).',
+    details: 'Günlük hamur ve taze kıyma harcıyla taş fırında altın renginde pişirilir.',
+    portion: '1 Porsiyon',
+    price: 300,
+    stoneOven: true,
+    variants: [
+      { id: 'kiymali-pide', label: 'Kıymalı Pide', price: 300 },
+      { id: 'kiyma-kasar-pide', label: 'Kıyma Kaşar Pide', price: 350 },
+    ],
+  },
+  {
+    id: 'karisik-pide',
+    name: 'Karışık Pide',
+    category: 'firin',
+    description: 'Kuşbaşı, kıyma ve kaşar peynirinin birleştiği zengin taş fırın pidesi.',
+    details: 'Taş fırında kızartılarak dilimlenmiş olarak servis edilen karışık pide.',
+    portion: '1 Porsiyon',
+    price: 450,
+    stoneOven: true,
+  },
+  {
+    id: 'kasarli-pide',
+    name: 'Kaşarlı Pide',
+    category: 'firin',
+    description: 'Bol taze kaşar peynirli, çıtır kenarlı taş fırın pidesi.',
+    details: 'Sıcak servis edilen, kenarları hafifçe tereyağlanmış kaşarlı pide.',
+    portion: '1 Porsiyon',
+    price: 300,
+    stoneOven: true,
+  },
+  {
+    id: 'sucuk-kasar-pide',
+    name: 'Sucuk Kaşar Pide',
+    category: 'firin',
+    description: 'Seçilmiş sucuk dilimleri ve erimiş kaşar peynirli taş fırın pidesi.',
+    details: 'Taş fırında nar gibi kızaran sucuklu kaşarlı pide.',
+    portion: '1 Porsiyon',
+    price: 350,
+    stoneOven: true,
+  },
+  {
+    id: 'mevlana-pide',
+    name: 'Mevlana Pide',
+    category: 'firin',
+    description: 'İnce kıyım et ve kaşar uyumuyla taş fırından Mevlana pide.',
+    details: 'Geleneksel Mevlana harcıyla taş fırında çıtır pişirilir.',
+    portion: '1 Porsiyon',
+    price: 450,
+    stoneOven: true,
+  },
+  {
+    id: 'gorele-pide',
+    name: 'Görele Pide',
+    category: 'firin',
+    description: 'Özel harcı ve tereyağı aromasıyla taş fırından Görele pide.',
+    details: 'Usta elinden çıkan, sıcak servis edilen Görele pide.',
+    portion: '1 Porsiyon',
+    price: 450,
+    stoneOven: true,
+  },
+  {
+    id: 'bicak-arasi-pide',
+    name: 'Bıçak Arası Pide',
+    category: 'firin',
+    description: 'Bıçakla incecik doğranmış seçme etlerle hazırlanan özel taş fırın pidesi.',
+    details: 'Zırh / bıçak kıyması tadında ince doğranmış et ve sebzelerle hazırlanan Bıçak Arası Pide.',
+    portion: '1 Porsiyon',
+    price: 600,
+    stoneOven: true,
   },
 
-  // İÇECEKLER & YAN ÜRÜNLER (Sofranı Oluştur için de kullanılır)
+  // 8. TATLI (KÜNEFE & ŞEKERLİ BÖREK)
   {
-    id: 'acik-ayran',
-    name: 'Köpüklü Açık Ayran',
+    id: 'kunefe',
+    name: 'Künefe',
+    category: 'tatli',
+    description: 'Sıcak şerbetli, uzayan peynirli 1 kişilik taze künefe.',
+    details: 'Sipariş üzerine kızartılarak sıcak servis edilen 1 kişilik künefe.',
+    portion: '1 Kişilik',
+    price: 160,
+  },
+  {
+    id: 'sekerli-borek-pide',
+    name: 'Şekerli Börek (Pide)',
+    category: 'tatli',
+    description: 'Taş fırından çıkan porsiyon geleneksel şekerli börek (pide).',
+    details: 'Geleneksel lezzet, taş fırında sıcak hazırlanıp porsiyon olarak servis edilir.',
+    portion: 'Porsiyon',
+    price: 350,
+    stoneOven: true,
+  },
+
+  // 9. İÇECEKLER
+  {
+    id: 'su',
+    name: 'Su',
     category: 'icecekler',
-    description: 'Soğuk, yoğun kıvamlı ve bol köpüklü taze ayran.',
-    details: 'Tava ve kebap sofralarının vazgeçilmez tamamlayıcısı.',
-    portion: '1 Bardak',
-    price: 45,
+    description: 'Soğuk içme suyu.',
+    details: 'Soğuk servis edilir.',
+    portion: '1 Adet',
+    price: 20,
+  },
+  {
+    id: 'soda',
+    name: 'Soda',
+    category: 'icecekler',
+    description: 'Soğuk maden suyu.',
+    details: 'Soğuk servis edilir.',
+    portion: '1 Adet',
+    price: 30,
+  },
+  {
+    id: 'ayran',
+    name: 'Ayran',
+    category: 'icecekler',
+    description: 'Soğuk, bol köpüklü taze ayran.',
+    details: 'Tava, kebap ve lahmacunun vazgeçilmez eşlikçisi.',
+    portion: '1 Adet',
+    price: 40,
   },
   {
     id: 'salgam',
-    name: 'Şalgam Suyu',
+    name: 'Şalgam',
     category: 'icecekler',
     description: 'Acılı veya acısız seçenekli soğuk şalgam suyu.',
-    details: 'Kebap ve lahmacunla birebir uyum sağlayan ferahlatıcı eşlikçi.',
-    portion: '300 ml',
-    price: 45,
+    details: 'Tercihinize göre acılı veya acısız soğuk şalgam.',
+    portion: '1 Adet',
+    price: 50,
+    variants: [
+      { id: 'acili', label: 'Acılı', price: 50 },
+      { id: 'acisiz', label: 'Acısız', price: 50 },
+    ],
   },
   {
-    id: 'kutu-icecek',
-    name: 'Soğuk Kutu İçecek',
+    id: 'kutu-icecekler',
+    name: 'Kutu İçecekler',
     category: 'icecekler',
-    description: 'Kola, gazoz veya meyve suyu çeşitleri (sipariş notunda belirtebilirsiniz).',
-    details: 'Buz gibi 330 ml kutu içecek seçenekleri.',
-    portion: '330 ml',
-    price: 60,
-  },
-  {
-    id: 'turk-kahvesi-su',
-    name: 'Su (Cam / Pet)',
-    category: 'icecekler',
-    description: 'Soğuk içme suyu.',
-    details: '500 ml şişe su.',
-    portion: '500 ml',
-    price: 20,
+    description: 'Kola, Fanta, Sprite, Ice Tea, Meyve Suyu ve Meysu Kola çeşitleri.',
+    details: 'Soğuk kutu içecek seçeneklerinden dilediğinizi seçebilirsiniz.',
+    portion: '1 Kutu',
+    price: 50,
+    variants: [
+      { id: 'kola', label: 'Kola', price: 60 },
+      { id: 'fanta', label: 'Fanta', price: 60 },
+      { id: 'sprite', label: 'Sprite', price: 60 },
+      { id: 'icetea', label: 'Ice Tea', price: 60 },
+      { id: 'meyve-suyu', label: 'Meyve Suyu', price: 60 },
+      { id: 'meysu-kola', label: 'Meysu Kola', price: 50 },
+    ],
   },
 ];
 
-// Sofranı Oluştur — Yan ürünler (sepet hesaplamasına birebir eklenir)
+// Sofranı Oluştur — Yan ürünler (gerçek menü fiyatlarıyla uyumlu)
 export interface SideOptionItem {
   id: string;
   key: 'ayran' | 'salata' | 'meze' | 'icecek';
@@ -548,35 +915,35 @@ export interface SideOptionItem {
 
 export const SIDE_OPTIONS: SideOptionItem[] = [
   {
-    id: 'yan-ayran',
+    id: 'ayran',
     key: 'ayran',
-    name: 'Köpüklü Açık Ayran',
-    description: 'Kişi sayısına göre soğuk, bol köpüklü ayran.',
-    pricePerUnit: 45,
-    unitLabel: 'Bardak',
+    name: 'Ayran',
+    description: 'Kişi sayısına göre soğuk ayran.',
+    pricePerUnit: 40,
+    unitLabel: 'Adet',
   },
   {
-    id: 'yan-salata',
+    id: 'patlican-sogurme',
     key: 'salata',
-    name: 'Mevsim & Çoban Salata',
-    description: 'Nar ekşili, zeytinyağlı taze Gaziantep salatası.',
-    pricePerUnit: 75,
-    unitLabel: 'Tabak',
+    name: 'Patlıcan Söğürme',
+    description: 'Közlenmiş patlıcan, biber ve domatesli sıcak ara sıcak.',
+    pricePerUnit: 100,
+    unitLabel: 'Porsiyon',
   },
   {
-    id: 'yan-meze',
+    id: 'cigkofte',
     key: 'meze',
-    name: 'Acılı Ezme & Köz Meze',
-    description: 'Sofrayı zenginleştiren acılı ezme, haydari ve köz biber.',
-    pricePerUnit: 90,
-    unitLabel: 'Tabak',
+    name: 'Çiğköfte',
+    description: 'Yeşillik ve limon eşliğinde porsiyon çiğköfte.',
+    pricePerUnit: 150,
+    unitLabel: 'Porsiyon',
   },
   {
-    id: 'yan-icecek',
+    id: 'salgam__acisiz',
     key: 'icecek',
     name: 'Şalgam veya Kutu İçecek',
-    description: 'Soğuk şalgam suyu veya kutu içecek seçimi.',
-    pricePerUnit: 55,
+    description: 'Soğuk şalgam veya kutu içecek (notunuzda çeşidi belirtebilirsiniz).',
+    pricePerUnit: 50,
     unitLabel: 'Adet',
   },
 ];
@@ -609,22 +976,22 @@ export const MEAL_FOCUS_OPTIONS: MealFocusOption[] = [
   {
     key: 'tava',
     label: 'Tava',
-    description: 'Kilis tava, Belen tava ve Eli Böğründe ağırlıklı taş fırın sofrası.',
+    description: 'Kilis tava, Belen tava, Eli Böğründe ve Sac Kavurma ağırlıklı taş fırın sofrası.',
   },
   {
     key: 'kebap',
     label: 'Kebap',
-    description: 'Alinazik, Adana, Urfa ve fırın beyti odaklı ocakbaşı sofrası.',
+    description: 'Ali Nazik, Acılı/Sade Kıyma, Yoğurtlu Beyti ve Karışık Kebap sofrası.',
   },
   {
     key: 'lahmacun',
     label: 'Lahmacun',
-    description: 'Çıtır sarımsaklı Antep ve acılı lahmacun ağırlıklı sofra.',
+    description: 'Taş fırından çıtır Antep, Urfa ve kaşarlı lahmacun ağırlıklı sofra.',
   },
   {
     key: 'pide',
     label: 'Pide',
-    description: 'Kuşbaşılı, kıymalı ve karışık taş fırın pideleri.',
+    description: 'Kuşbaşılı, kıymalı, karışık ve Mevlana taş fırın pideleri.',
   },
   {
     key: 'karisik',
@@ -642,7 +1009,8 @@ export interface BuilderRecommendation {
 }
 
 export function getMenuItemById(id: string): MenuItem | undefined {
-  return MENU_ITEMS.find((item) => item.id === id);
+  const baseId = id.split('__')[0];
+  return MENU_ITEMS.find((item) => item.id === baseId);
 }
 
 export function buildRecommendedTable(
@@ -658,9 +1026,24 @@ export function buildRecommendedTable(
   const n = guestConfig.servings;
   const mains: BuilderRecommendation[] = [];
 
-  const pushMain = (itemId: string, quantity: number) => {
-    const item = getMenuItemById(itemId);
+  const pushMain = (itemId: string, quantity: number, variantId?: string) => {
+    const item = MENU_ITEMS.find((m) => m.id === itemId);
     if (!item || quantity <= 0) return;
+
+    if (variantId && item.variants) {
+      const variant = item.variants.find((v) => v.id === variantId);
+      if (variant) {
+        mains.push({
+          itemId: `${item.id}__${variant.id}`,
+          name: `${item.name} (${variant.label})`,
+          quantity,
+          unitPrice: variant.price,
+          portion: item.portion,
+        });
+        return;
+      }
+    }
+
     mains.push({
       itemId: item.id,
       name: item.name,
@@ -674,8 +1057,7 @@ export function buildRecommendedTable(
     if (n === 1) {
       pushMain('kilis-tava', 1);
     } else if (n === 2) {
-      pushMain('kilis-tava', 1);
-      pushMain('belen-tava', 1);
+      pushMain('iki-kisilik-tava-menusu', 1);
     } else if (n === 4) {
       pushMain('kilis-tava', 2);
       pushMain('belen-tava', 1);
@@ -684,100 +1066,96 @@ export function buildRecommendedTable(
       pushMain('kilis-tava', 2);
       pushMain('belen-tava', 2);
       pushMain('eli-bogrunde', 1);
-      pushMain('sac-tava', 1);
+      pushMain('sac-kavurma', 1);
     } else {
       pushMain('kilis-tava', 3);
       pushMain('belen-tava', 2);
       pushMain('eli-bogrunde', 2);
-      pushMain('sac-tava', 1);
+      pushMain('sac-kavurma', 1);
     }
   } else if (focus === 'kebap') {
     if (n === 1) {
-      pushMain('alinazik', 1);
+      pushMain('ali-nazik', 1, 'kiyma');
     } else if (n === 2) {
-      pushMain('alinazik', 1);
-      pushMain('adana-kebap', 1);
+      pushMain('iki-kisilik-karisik-kebap-menusu', 1);
     } else if (n === 4) {
-      pushMain('alinazik', 1);
-      pushMain('adana-kebap', 1);
-      pushMain('firin-beyti', 1);
-      pushMain('patlicanli-kebap', 1);
+      pushMain('ali-nazik', 1, 'kiyma');
+      pushMain('acili-kiyma', 1);
+      pushMain('yogurtlu-beyti', 1);
+      pushMain('patlican-kebap', 1);
     } else if (n === 6) {
-      pushMain('alinazik', 2);
-      pushMain('adana-kebap', 2);
-      pushMain('firin-beyti', 1);
-      pushMain('urfa-kebap', 1);
+      pushMain('iki-kisilik-karisik-kebap-menusu', 1);
+      pushMain('ali-nazik', 2, 'kiyma');
+      pushMain('acili-kiyma', 1);
+      pushMain('sade-kiyma', 1);
     } else {
-      pushMain('alinazik', 2);
-      pushMain('karisik-kebap', 2);
-      pushMain('adana-kebap', 2);
-      pushMain('firin-beyti', 2);
+      pushMain('iki-kisilik-karisik-kebap-menusu', 2);
+      pushMain('ali-nazik', 2, 'karisik');
+      pushMain('yogurtlu-beyti', 2);
     }
   } else if (focus === 'lahmacun') {
     const lahmacunPerPerson = 3;
     const totalCount = n * lahmacunPerPerson;
-    const garlicCount = Math.ceil(totalCount * 0.5);
-    const spicyCount = Math.floor(totalCount * 0.25);
-    const classicCount = Math.max(0, totalCount - garlicCount - spicyCount);
-    pushMain('sarimsakli-antep-lahmacun', garlicCount);
-    pushMain('klasik-lahmacun', classicCount);
-    pushMain('acili-lahmacun', spicyCount);
+    const antepCount = Math.ceil(totalCount * 0.5);
+    const kasarCount = Math.floor(totalCount * 0.25);
+    const urfaCount = Math.max(0, totalCount - antepCount - kasarCount);
+    pushMain('lahmacun', antepCount, 'antep-lahmacun');
+    pushMain('lahmacun', urfaCount, 'urfa-lahmacun');
+    pushMain('lahmacun', kasarCount, 'antep-kasarli');
   } else if (focus === 'pide') {
     if (n === 1) {
-      pushMain('kusbasili-pide', 1);
+      pushMain('kusbasili-kasarli-pide', 1, 'kusbasili-pide');
     } else if (n === 2) {
-      pushMain('kusbasili-pide', 1);
-      pushMain('kiymali-pide', 1);
+      pushMain('kusbasili-kasarli-pide', 1, 'kusbasili-pide');
+      pushMain('kiymali-kasarli-pide', 1, 'kiymali-pide');
     } else if (n === 4) {
-      pushMain('kusbasili-pide', 2);
-      pushMain('kasarli-kusbasili-pide', 1);
-      pushMain('kiymali-pide', 1);
-    } else if (n === 6) {
-      pushMain('kusbasili-pide', 2);
-      pushMain('kasarli-kusbasili-pide', 2);
-      pushMain('kiymali-pide', 1);
+      pushMain('kusbasili-kasarli-pide', 2, 'kusbasili-pide');
+      pushMain('kusbasili-kasarli-pide', 1, 'kusbasi-kasar');
       pushMain('karisik-pide', 1);
-    } else {
-      pushMain('kusbasili-pide', 3);
-      pushMain('kasarli-kusbasili-pide', 2);
+    } else if (n === 6) {
+      pushMain('kusbasili-kasarli-pide', 2, 'kusbasili-pide');
       pushMain('karisik-pide', 2);
-      pushMain('kiymali-pide', 1);
+      pushMain('mevlana-pide', 1);
+      pushMain('kiymali-kasarli-pide', 1, 'kiymali-pide');
+    } else {
+      pushMain('kusbasili-kasarli-pide', 3, 'kusbasili-pide');
+      pushMain('karisik-pide', 2);
+      pushMain('mevlana-pide', 2);
+      pushMain('kiymali-kasarli-pide', 1, 'kiyma-kasar-pide');
     }
   } else {
     // Karışık sofra
     if (n === 1) {
       pushMain('kilis-tava', 1);
-      pushMain('sarimsakli-antep-lahmacun', 1);
+      pushMain('lahmacun', 1, 'antep-lahmacun');
     } else if (n === 2) {
       pushMain('kilis-tava', 1);
-      pushMain('alinazik', 1);
-      pushMain('sarimsakli-antep-lahmacun', 2);
+      pushMain('ali-nazik', 1, 'kiyma');
+      pushMain('lahmacun', 2, 'antep-lahmacun');
     } else if (n === 4) {
       pushMain('kilis-tava', 1);
       pushMain('belen-tava', 1);
-      pushMain('alinazik', 1);
-      pushMain('kusbasili-pide', 1);
-      pushMain('sarimsakli-antep-lahmacun', 4);
+      pushMain('ali-nazik', 1, 'kiyma');
+      pushMain('kusbasili-kasarli-pide', 1, 'kusbasili-pide');
+      pushMain('lahmacun', 4, 'antep-lahmacun');
     } else if (n === 6) {
       pushMain('kilis-tava', 2);
       pushMain('eli-bogrunde', 1);
-      pushMain('alinazik', 1);
-      pushMain('firin-beyti', 1);
-      pushMain('kusbasili-pide', 1);
-      pushMain('sarimsakli-antep-lahmacun', 6);
+      pushMain('ali-nazik', 1, 'karisik');
+      pushMain('yogurtlu-beyti', 1);
+      pushMain('karisik-pide', 1);
+      pushMain('lahmacun', 6, 'antep-lahmacun');
     } else {
+      pushMain('iki-kisilik-karisik-kebap-menusu', 1);
       pushMain('kilis-tava', 2);
       pushMain('belen-tava', 2);
-      pushMain('alinazik', 2);
-      pushMain('karisik-kebap', 1);
-      pushMain('kusbasili-pide', 2);
-      pushMain('sarimsakli-antep-lahmacun', 8);
+      pushMain('kusbasili-kasarli-pide', 2, 'kusbasili-pide');
+      pushMain('lahmacun', 8, 'antep-lahmacun');
     }
   }
 
   const sides: BuilderRecommendation[] = selectedSides.map((key) => {
     const side = SIDE_OPTIONS.find((s) => s.key === key)!;
-    // Ayran ve içecek kişi başına, salata ve meze paylaşım oranında hesaplanır
     const quantity =
       key === 'ayran' || key === 'icecek' ? n : Math.max(1, Math.ceil(guestConfig.sideFactor / 2));
     return {
@@ -800,8 +1178,10 @@ export function buildRecommendedTable(
 }
 
 export function formatTL(amount: number): string {
-  return new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount) + ' TL';
+  return (
+    new Intl.NumberFormat('tr-TR', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount) + ' ₺'
+  );
 }

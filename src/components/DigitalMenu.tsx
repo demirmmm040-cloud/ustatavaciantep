@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MessageCircle, Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
+import { MessageCircle, Minus, Plus, Search } from 'lucide-react';
 import {
   ADVANTAGE_ORDER_LINE,
   MENU_CATEGORIES,
@@ -7,14 +7,15 @@ import {
   formatTL,
   type MenuCategoryId,
   type MenuItem,
+  type MenuVariant,
 } from '../data/restaurant';
 import { buildAdvantageLineWhatsAppUrl } from '../utils/whatsapp';
 import type { CartItem } from '../hooks/useCart';
 
 interface DigitalMenuProps {
   cartItems: CartItem[];
-  onSelectDish: (item: MenuItem) => void;
-  onAddToCart: (item: MenuItem) => void;
+  onSelectDish: (item: MenuItem, variantId?: string) => void;
+  onAddToCart: (item: MenuItem, quantity?: number, variant?: MenuVariant) => void;
   onUpdateQty: (id: string, delta: number) => void;
 }
 
@@ -24,24 +25,36 @@ export function DigitalMenu({
   onAddToCart,
   onUpdateQty,
 }: DigitalMenuProps) {
-  const [activeCategory, setActiveCategory] = useState<'all' | MenuCategoryId>('tavalar');
+  const [activeCategory, setActiveCategory] = useState<'all' | MenuCategoryId>('tava');
   const [query, setQuery] = useState('');
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
 
   const filteredItems = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('tr-TR');
     return MENU_ITEMS.filter((item) => {
       const categoryOk =
         normalized.length > 0 || activeCategory === 'all' || item.category === activeCategory;
+      const variantMatch =
+        item.variants?.some((v) =>
+          v.label.toLocaleLowerCase('tr-TR').includes(normalized)
+        ) ?? false;
       const searchOk =
         normalized.length === 0 ||
         item.name.toLocaleLowerCase('tr-TR').includes(normalized) ||
-        item.description.toLocaleLowerCase('tr-TR').includes(normalized);
+        item.description.toLocaleLowerCase('tr-TR').includes(normalized) ||
+        variantMatch;
       return categoryOk && searchOk;
     });
   }, [activeCategory, query]);
 
-  const getCartQuantity = (id: string) =>
-    cartItems.find((item) => item.id === id)?.quantity ?? 0;
+  const getActiveVariant = (item: MenuItem): MenuVariant | undefined => {
+    if (!item.variants || item.variants.length === 0) return undefined;
+    const chosenId = selectedVariants[item.id];
+    return item.variants.find((v) => v.id === chosenId) ?? item.variants[0];
+  };
+
+  const getCartQuantity = (cartId: string) =>
+    cartItems.find((item) => item.id === cartId)?.quantity ?? 0;
 
   return (
     <section
@@ -61,9 +74,9 @@ export function DigitalMenu({
               Siparişinizi Seçin
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#595247]">
-              Ürünlerin üzerine tıklayarak detaylarını inceleyebilir, sepetinizi
-              oluşturup tek dokunuşla WhatsApp üzerinden siparişinizi
-              iletebilirsiniz.
+              Kategorilerden dilediğiniz ürünleri inceleyebilir, seçenekleri
+              belirleyip sepetinizi oluşturarak WhatsApp üzerinden siparişinizi
+              hemen iletebilirsiniz.
             </p>
           </div>
 
@@ -81,14 +94,14 @@ export function DigitalMenu({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Yemek veya içecek ara..."
+                placeholder="Yemek, pide veya içecek ara..."
                 className="min-h-[44px] w-full rounded-md border border-[#DFD6C5] bg-white pr-3.5 pl-10 text-sm text-[#171512] placeholder:text-[#7A7266] transition-colors focus:border-[#8A6500] focus:outline-none"
               />
             </div>
           </div>
         </div>
 
-        {/* Category Filter Tabs (Functional interactive buttons) */}
+        {/* Category Filter Tabs (Exact Official Menu Order) */}
         <div
           role="tablist"
           aria-label="Menü kategorileri"
@@ -97,7 +110,7 @@ export function DigitalMenu({
           <button
             type="button"
             role="tab"
-            aria-selected={activeCategory === 'all'}
+            aria-selected={activeCategory === 'all' && !query}
             onClick={() => {
               setActiveCategory('all');
               setQuery('');
@@ -134,13 +147,6 @@ export function DigitalMenu({
           })}
         </div>
 
-        {/* Price Transparency Note */}
-        <p className="mt-4 text-xs text-[#595247]">
-          Bilgi: Listelenen fiyatlar güncellenebilir örnek fiyatlardır. Güncel
-          tutarlar sipariş sırasında WhatsApp veya telefon üzerinden teyit
-          edilir.
-        </p>
-
         {/* Menu Grid */}
         {filteredItems.length === 0 ? (
           <div className="mt-10 rounded-lg border border-[#DFD6C5] bg-[#F2ECE0] px-6 py-12 text-center">
@@ -163,9 +169,15 @@ export function DigitalMenu({
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => {
-              const qty = getCartQuantity(item.id);
+              const activeVariant = getActiveVariant(item);
+              const cartId = activeVariant ? `${item.id}__${activeVariant.id}` : item.id;
+              const displayPrice = activeVariant ? activeVariant.price : item.price;
+              const orderLabel = activeVariant
+                ? `${item.name} (${activeVariant.label})`
+                : item.name;
+              const qty = getCartQuantity(cartId);
               const categoryLabel =
                 MENU_CATEGORIES.find((c) => c.id === item.category)?.label ?? '';
 
@@ -175,13 +187,13 @@ export function DigitalMenu({
                   className="flex flex-col justify-between overflow-hidden rounded-lg border border-[#DFD6C5] bg-white transition-colors duration-150 hover:border-[#A67C00]"
                 >
                   <div>
-                    <button
-                      type="button"
-                      onClick={() => onSelectDish(item)}
-                      className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8A6500]"
-                      aria-label={`${item.name} detaylarını aç`}
-                    >
-                      {item.image ? (
+                    {item.image && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectDish(item, activeVariant?.id)}
+                        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8A6500]"
+                        aria-label={`${item.name} detaylarını aç`}
+                      >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-[#1B1916]">
                           <img
                             src={item.image}
@@ -191,27 +203,12 @@ export function DigitalMenu({
                             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                           />
                         </div>
-                      ) : (
-                        <div className="flex aspect-[16/6] w-full flex-col justify-between bg-[#1B1916] p-5">
-                          <UtensilsCrossed
-                            className="h-5 w-5 text-[#F2C21A]"
-                            aria-hidden="true"
-                          />
-                          <div className="flex items-end justify-between gap-4">
-                            <span className="font-display text-xl font-bold text-[#FAF7F0]">
-                              {item.name}
-                            </span>
-                            <span className="shrink-0 text-xs font-medium text-[#BDB4A5]">
-                              {item.portion}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </button>
+                      </button>
+                    )}
 
                     <div className="p-5 pb-0">
-                      <div className="flex items-center gap-2 text-xs text-[#595247]">
-                        <span>{categoryLabel}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#595247]">
+                        <span className="font-medium text-[#8A6500]">{categoryLabel}</span>
                         <span aria-hidden="true">·</span>
                         <span>{item.portion}</span>
                         {item.spiceNote && (
@@ -225,7 +222,7 @@ export function DigitalMenu({
                       <h3 className="mt-2 font-display text-xl font-bold text-[#171512]">
                         <button
                           type="button"
-                          onClick={() => onSelectDish(item)}
+                          onClick={() => onSelectDish(item, activeVariant?.id)}
                           className="text-left transition-colors hover:text-[#8A6500]"
                         >
                           {item.name}
@@ -235,22 +232,58 @@ export function DigitalMenu({
                       <p className="mt-2 text-sm leading-relaxed text-[#595247]">
                         {item.description}
                       </p>
+
+                      {/* Interactive Variant Selector for multi-option menu items */}
+                      {item.variants && item.variants.length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-[11px] font-semibold text-[#595247]">
+                            Seçenek
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {item.variants.map((variant) => {
+                              const isSelected = activeVariant?.id === variant.id;
+                              return (
+                                <button
+                                  key={variant.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedVariants((prev) => ({
+                                      ...prev,
+                                      [item.id]: variant.id,
+                                    }))
+                                  }
+                                  className={`min-h-[34px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                    isSelected
+                                      ? 'bg-[#12110F] text-[#F2C21A]'
+                                      : 'border border-[#DFD6C5] bg-[#FAF7F0] text-[#171512] hover:border-[#8A6500]'
+                                  }`}
+                                >
+                                  <span>{variant.label}</span>
+                                  <span className="ml-1.5 tabular-nums opacity-85">
+                                    {formatTL(variant.price)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   <div className="mt-5 border-t border-[#DFD6C5]/80 px-5 py-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="tabular-nums text-lg font-bold text-[#171512]">
-                        {formatTL(item.price)}
+                        {formatTL(displayPrice)}
                       </span>
 
                       {qty > 0 ? (
                         <div className="inline-flex items-center rounded-md border border-[#12110F] bg-[#FAF7F0]">
                           <button
                             type="button"
-                            onClick={() => onUpdateQty(item.id, -1)}
+                            onClick={() => onUpdateQty(cartId, -1)}
                             className="flex h-9 w-9 items-center justify-center text-[#12110F] transition-colors hover:bg-[#F2C21A]"
-                            aria-label={`${item.name} adedini azalt`}
+                            aria-label={`${orderLabel} adedini azalt`}
                           >
                             <Minus className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -259,9 +292,9 @@ export function DigitalMenu({
                           </span>
                           <button
                             type="button"
-                            onClick={() => onUpdateQty(item.id, 1)}
+                            onClick={() => onUpdateQty(cartId, 1)}
                             className="flex h-9 w-9 items-center justify-center text-[#12110F] transition-colors hover:bg-[#F2C21A]"
-                            aria-label={`${item.name} adedini artır`}
+                            aria-label={`${orderLabel} adedini artır`}
                           >
                             <Plus className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -269,7 +302,7 @@ export function DigitalMenu({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => onAddToCart(item)}
+                          onClick={() => onAddToCart(item, 1, activeVariant)}
                           className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-md border border-[#12110F] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12110F] transition-colors duration-150 hover:bg-[#12110F] hover:text-[#FAF7F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6500] sm:text-sm"
                         >
                           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -280,7 +313,7 @@ export function DigitalMenu({
 
                     {/* Visually distinct Advantageous Order Line action */}
                     <a
-                      href={buildAdvantageLineWhatsAppUrl(item.name)}
+                      href={buildAdvantageLineWhatsAppUrl(orderLabel)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F2C21A] px-3 py-2 text-xs font-bold text-[#12110F] transition-colors duration-150 hover:bg-[#DCA90A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6500]"

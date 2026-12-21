@@ -207,15 +207,14 @@ export function CartDrawer({
           <div className="border-t border-[#DFD6C5] bg-white px-5 py-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-[#595247]">
-                Tahmini Toplam
+                Toplam Tutar
               </span>
               <span className="tabular-nums font-display text-2xl font-bold text-[#12110F]">
                 {formatTL(subtotal)}
               </span>
             </div>
             <p className="mt-1 text-xs text-[#595247]">
-              Örnek fiyatlar üzerinden hesaplanmıştır; güncel tutar WhatsApp
-              onayında teyit edilir.
+              Sipariş detaylarınız WhatsApp mesajına otomatik aktarılır.
             </p>
 
             <a

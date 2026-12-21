@@ -1,25 +1,41 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Minus, Plus, UtensilsCrossed, X } from 'lucide-react';
+import { MessageCircle, Minus, Plus, X } from 'lucide-react';
 import {
   ADVANTAGE_ORDER_LINE,
   MENU_CATEGORIES,
   formatTL,
   type MenuItem,
+  type MenuVariant,
 } from '../data/restaurant';
 import { buildAdvantageLineWhatsAppUrl, buildWhatsAppOrderUrl } from '../utils/whatsapp';
 
 interface DishModalProps {
   dish: MenuItem | null;
+  initialVariantId?: string;
   onClose: () => void;
-  onAddToCart: (item: MenuItem, quantity: number) => void;
+  onAddToCart: (item: MenuItem, quantity: number, variant?: MenuVariant) => void;
 }
 
-export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
+export function DishModal({
+  dish,
+  initialVariantId,
+  onClose,
+  onAddToCart,
+}: DishModalProps) {
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(
+    initialVariantId
+  );
 
   useEffect(() => {
     setQuantity(1);
-  }, [dish?.id]);
+    if (dish?.variants && dish.variants.length > 0) {
+      const valid = dish.variants.find((v) => v.id === initialVariantId);
+      setSelectedVariantId(valid ? valid.id : dish.variants[0].id);
+    } else {
+      setSelectedVariantId(undefined);
+    }
+  }, [dish, initialVariantId]);
 
   useEffect(() => {
     if (!dish) return;
@@ -40,9 +56,19 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
   const categoryLabel =
     MENU_CATEGORIES.find((c) => c.id === dish.category)?.label ?? '';
 
-  const lineTotal = dish.price * quantity;
+  const activeVariant =
+    dish.variants && dish.variants.length > 0
+      ? dish.variants.find((v) => v.id === selectedVariantId) ?? dish.variants[0]
+      : undefined;
+
+  const unitPrice = activeVariant ? activeVariant.price : dish.price;
+  const orderLabel = activeVariant
+    ? `${dish.name} (${activeVariant.label})`
+    : dish.name;
+
+  const lineTotal = unitPrice * quantity;
   const directWhatsappUrl = buildWhatsAppOrderUrl({
-    items: [{ name: dish.name, quantity, price: dish.price }],
+    items: [{ name: orderLabel, quantity, price: unitPrice }],
   });
 
   return (
@@ -71,7 +97,7 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {dish.image ? (
+        {dish.image && (
           <div className="aspect-[16/10] w-full overflow-hidden bg-[#1B1916]">
             <img
               src={dish.image}
@@ -80,17 +106,10 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
               className="h-full w-full object-cover"
             />
           </div>
-        ) : (
-          <div className="flex aspect-[16/6] w-full flex-col justify-between bg-[#1B1916] p-6">
-            <UtensilsCrossed className="h-6 w-6 text-[#F2C21A]" aria-hidden="true" />
-            <span className="font-display text-2xl font-bold text-[#FAF7F0]">
-              {dish.name}
-            </span>
-          </div>
         )}
 
         <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#595247]">
+          <div className="flex flex-wrap items-center gap-2 pr-10 text-xs text-[#595247]">
             <span className="font-semibold text-[#8A6500]">{categoryLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{dish.portion}</span>
@@ -119,9 +138,36 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
             {dish.details}
           </p>
 
-          <p className="mt-3 text-xs text-[#7A7266]">
-            Not: Gösterilen tutar güncellenebilir örnek fiyattır.
-          </p>
+          {/* Variant Selector inside Modal */}
+          {dish.variants && dish.variants.length > 0 && (
+            <div className="mt-5">
+              <p className="text-xs font-semibold text-[#171512]">
+                Seçenek Belirleyin
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {dish.variants.map((variant) => {
+                  const isSelected = activeVariant?.id === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => setSelectedVariantId(variant.id)}
+                      className={`min-h-[40px] rounded-md px-3.5 py-2 text-sm font-semibold transition-colors ${
+                        isSelected
+                          ? 'bg-[#12110F] text-[#F2C21A]'
+                          : 'border border-[#DFD6C5] bg-white text-[#171512] hover:border-[#8A6500]'
+                      }`}
+                    >
+                      <span>{variant.label}</span>
+                      <span className="ml-2 tabular-nums opacity-85">
+                        {formatTL(variant.price)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#DFD6C5] pt-6">
             <div className="inline-flex items-center rounded-md border border-[#12110F] bg-white">
@@ -147,7 +193,7 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
             </div>
 
             <div className="text-right">
-              <p className="text-xs text-[#595247]">Tahmini Tutar</p>
+              <p className="text-xs text-[#595247]">Toplam Tutar</p>
               <p className="tabular-nums font-display text-2xl font-bold text-[#171512]">
                 {formatTL(lineTotal)}
               </p>
@@ -156,7 +202,7 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
             <a
-              href={buildAdvantageLineWhatsAppUrl(dish.name)}
+              href={buildAdvantageLineWhatsAppUrl(orderLabel)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-md bg-[#F2C21A] px-5 py-3 text-sm font-bold text-[#12110F] transition-colors hover:bg-[#DCA90A]"
@@ -168,7 +214,7 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
             <button
               type="button"
               onClick={() => {
-                onAddToCart(dish, quantity);
+                onAddToCart(dish, quantity, activeVariant);
                 onClose();
               }}
               className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-md border border-[#12110F] bg-white px-5 py-3 text-sm font-bold text-[#12110F] transition-colors hover:bg-[#F2ECE0]"
@@ -183,7 +229,7 @@ export function DishModal({ dish, onClose, onAddToCart }: DishModalProps) {
             rel="noopener noreferrer"
             className="mt-3 block text-center text-xs font-medium text-[#595247] underline-offset-2 hover:text-[#12110F] hover:underline"
           >
-            Standart WhatsApp ile {quantity} adet sipariş detayı gönder
+            WhatsApp ile {quantity} adet sipariş detayı gönder
           </a>
         </div>
       </div>

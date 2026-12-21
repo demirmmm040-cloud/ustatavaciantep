@@ -13,12 +13,15 @@ import { DishModal } from './components/DishModal';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { MobileStickyBar } from './components/MobileStickyBar';
-import type { MenuItem } from './data/restaurant';
+import type { MenuItem, MenuVariant } from './data/restaurant';
 import { useCart, type CartItem } from './hooks/useCart';
 
 export default function App() {
   const cart = useCart();
-  const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
+  const [selectedDish, setSelectedDish] = useState<{
+    item: MenuItem;
+    variantId?: string;
+  } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -29,18 +32,26 @@ export default function App() {
   }, []);
 
   const handleAddToCart = useCallback(
-    (item: MenuItem, quantity = 1) => {
+    (item: MenuItem, quantity = 1, variant?: MenuVariant) => {
+      const resolvedVariant =
+        variant ?? (item.variants && item.variants.length > 0 ? item.variants[0] : undefined);
+      const cartId = resolvedVariant ? `${item.id}__${resolvedVariant.id}` : item.id;
+      const cartName = resolvedVariant
+        ? `${item.name} (${resolvedVariant.label})`
+        : item.name;
+      const cartPrice = resolvedVariant ? resolvedVariant.price : item.price;
+
       cart.addItem(
         {
-          id: item.id,
-          name: item.name,
-          price: item.price,
+          id: cartId,
+          name: cartName,
+          price: cartPrice,
           portion: item.portion,
           image: item.image,
         },
         quantity
       );
-      showToast(`${item.name} sepete eklendi`);
+      showToast(`${cartName} sepete eklendi`);
     },
     [cart, showToast]
   );
@@ -71,17 +82,17 @@ export default function App() {
 
       <main>
         <HeroSection />
-        <VideoShowcase />
         <AdvantageOrderBanner />
+        <VideoShowcase />
         <DigitalMenu
           cartItems={cart.items}
-          onSelectDish={setSelectedDish}
-          onAddToCart={(item) => handleAddToCart(item, 1)}
+          onSelectDish={(item, variantId) => setSelectedDish({ item, variantId })}
+          onAddToCart={handleAddToCart}
           onUpdateQty={cart.updateQuantity}
         />
         <TableBuilder onAddTableToCart={handleAddTableToCart} />
         <CraftStory />
-        <FeaturedDishes onSelectDish={setSelectedDish} />
+        <FeaturedDishes />
         <TrustAndInstagram />
         <ContactSection />
       </main>
@@ -95,7 +106,8 @@ export default function App() {
       />
 
       <DishModal
-        dish={selectedDish}
+        dish={selectedDish?.item ?? null}
+        initialVariantId={selectedDish?.variantId}
         onClose={() => setSelectedDish(null)}
         onAddToCart={handleAddToCart}
       />
