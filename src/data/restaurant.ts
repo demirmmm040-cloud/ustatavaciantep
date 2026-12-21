@@ -18,6 +18,7 @@ export interface MenuVariant {
   id: string;
   label: string;
   price: number;
+  image?: string;
 }
 
 export interface MenuItem {
@@ -261,6 +262,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Sarımsak, sirke ve baharat eşliğinde sıcak olarak servis edilir.',
     portion: '1 Porsiyon',
     price: 300,
+    image: '/assets/aistudio/33592ddc-5efb-423e-9a17-004af44eb466_639014715817050544_b483172e.webp',
   },
   {
     id: 'beyran',
@@ -271,6 +273,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 350,
     spiceNote: 'Orta Acılı',
+    image: '/assets/aistudio/0edbaeb3-kuzu-butlu-beyran_e4ee5d04.webp',
   },
 
   // 2. ARA SICAK
@@ -282,7 +285,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'İsteğe göre limon ve pul biber eşliğinde sıcak servis edilir.',
     portion: 'Tam / Az',
     price: 100,
-    image: '/assets/aistudio/mercimek-corba694eb87a24c06_b45351ab.webp',
+    image: '/assets/aistudio/images__37__40f34d88.jpg',
     variants: [
       { id: 'tam', label: 'Tam', price: 100 },
       { id: 'az', label: 'Az Çorba', price: 50 },
@@ -326,7 +329,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Sıcak ve çıtır olarak servis edilen porsiyon patates kızartması.',
     portion: '1 Porsiyon',
     price: 180,
-    image: '/assets/aistudio/patates-kizartmasi694acdad45120_08295a9c.webp',
+    image: '/assets/aistudio/patates-kizartmasi_03b2ba68.webp',
   },
   {
     id: 'patlican-sogurme',
@@ -382,7 +385,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Közlenmiş domates, biber ve sıcak pide eşliğinde servis edilir.',
     portion: '1 Porsiyon',
     price: 700,
-    image: '/assets/aistudio/kusbasi-kebap694ad1ac27647_337c01fa.webp',
+    image: '/assets/aistudio/images__40__eeadc4d0.jpg',
   },
   {
     id: 'acili-kiyma',
@@ -487,7 +490,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Dürüm',
     price: 190,
     spiceNote: 'Acılı',
-    image: '/assets/aistudio/ac_l_-adana-keap-surmeli-kebap-kilisli-murat-usta-1-300x300_240249a8.jpg',
+    image: '/assets/aistudio/1639690199762_500x375_04922096.jpeg',
   },
   {
     id: 'sade-kiyma-durum',
@@ -498,7 +501,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Dürüm',
     price: 190,
     spiceNote: 'Acısız',
-    image: '/assets/aistudio/images__15__9d407e8f.jpg',
+    image: '/assets/aistudio/images__39__21ecbb4f.jpg',
   },
   {
     id: 'hashas-durum',
@@ -508,7 +511,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Közde pişen Haşhaş kebap, yeşillik ve domatesle sıcak lavaşta sunulur.',
     portion: '1 Dürüm',
     price: 190,
-    image: '/assets/aistudio/images__16__a5688fd8.jpg',
+    image: '/assets/aistudio/haha_day_b136626e.jpeg',
   },
   {
     id: 'tavuk-sarma-durum',
@@ -607,7 +610,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 590,
     stoneOven: true,
-    image: '/assets/aistudio/images__21__f4475fd1.jpg',
+    image: '/assets/aistudio/images__42__a549c49d.jpg',
   },
   {
     id: 'belen-tava',
@@ -656,7 +659,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Gaziantep mutfağının baş tacı Ali Nazik; seçtiğiniz et türü ve kızgın tereyağı sosuyla hazırlanır.',
     portion: '1 Porsiyon',
     price: 550,
-    image: '/assets/aistudio/images__24__0026dae2.jpg',
+    image: '/assets/aistudio/_0002s_0022_ali_nazik_sis_5099b6e4.jpg',
     variants: [
       { id: 'kiyma', label: 'Kıyma', price: 550 },
       { id: 'kusbasi', label: 'Kuşbaşı', price: 800 },
@@ -700,7 +703,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 500,
     stoneOven: true,
-    image: '/assets/aistudio/images__26__47f4b915.jpg',
+    image: '/assets/aistudio/134_Rezept_Beyti-Yogurtlu-Naturjoghurt_cc0cf9b5.jpg',
   },
   {
     id: 'kasarli-beyti',
@@ -746,11 +749,32 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Adet',
     price: 120,
     stoneOven: true,
+    image: '/assets/aistudio/236_346cd11e.jpeg',
     variants: [
-      { id: 'antep-lahmacun', label: 'Antep Lahmacun', price: 120 },
-      { id: 'urfa-lahmacun', label: 'Urfa Lahmacun', price: 120 },
-      { id: 'antep-kasarli', label: 'Antep Kaşarlı', price: 160 },
-      { id: 'urfa-kasarli', label: 'Urfa Kaşarlı', price: 160 },
+      {
+        id: 'antep-lahmacun',
+        label: 'Antep Lahmacun',
+        price: 120,
+        image: '/assets/aistudio/236_346cd11e.jpeg',
+      },
+      {
+        id: 'urfa-lahmacun',
+        label: 'Urfa Lahmacun',
+        price: 120,
+        image: '/assets/aistudio/307382-1250x833_8212ba82.webp',
+      },
+      {
+        id: 'antep-kasarli',
+        label: 'Antep Kaşarlı',
+        price: 160,
+        image: '/assets/aistudio/_0003s_0011_kasarli_lahmacun_00c292ee.jpg',
+      },
+      {
+        id: 'urfa-kasarli',
+        label: 'Urfa Kaşarlı',
+        price: 160,
+        image: '/assets/aistudio/images__41__45e1fbeb.jpg',
+      },
     ],
   },
   {
@@ -762,6 +786,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 380,
     stoneOven: true,
+    image: '/assets/aistudio/images__30__e5d66070.jpg',
   },
   {
     id: 'ali-baba-pizza',
@@ -772,16 +797,18 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 500,
     stoneOven: true,
+    image: '/assets/aistudio/bavarian-pizza_897f2399.jpg',
   },
   {
     id: 'kusbasili-kasarli-pide',
-    name: 'Kuşbaşılı / Kaşarlı Pide',
+    name: 'Kuşbaşılı Kaşarlı Pide',
     category: 'firin',
     description: 'Kuzu kuşbaşı etli taş fırın pidesi (Sade Kuşbaşılı veya Kuşbaşı Kaşarlı).',
     details: 'El açması hamur üzerinde kuzu kuşbaşı ve sebzelerle taş fırında kızartılır.',
     portion: '1 Porsiyon',
     price: 400,
     stoneOven: true,
+    image: '/assets/aistudio/images__31___1__e369558a.jpg',
     variants: [
       { id: 'kusbasili-pide', label: 'Kuşbaşılı Pide', price: 400 },
       { id: 'kusbasi-kasar', label: 'Kuşbaşı Kaşar', price: 450 },
@@ -789,13 +816,14 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'kiymali-kasarli-pide',
-    name: 'Kıymalı / Kaşarlı Pide',
+    name: 'Kıymalı Kaşarlı Pide',
     category: 'firin',
     description: 'Baharatlı kıyma harçlı taş fırın pidesi (Kıymalı veya Kıyma Kaşarlı).',
     details: 'Günlük hamur ve taze kıyma harcıyla taş fırında altın renginde pişirilir.',
     portion: '1 Porsiyon',
     price: 300,
     stoneOven: true,
+    image: '/assets/aistudio/kiymali-kasarli-pide_6207fae9e89e6f7__1__55adb629.jpg',
     variants: [
       { id: 'kiymali-pide', label: 'Kıymalı Pide', price: 300 },
       { id: 'kiyma-kasar-pide', label: 'Kıyma Kaşar Pide', price: 350 },
@@ -810,6 +838,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 450,
     stoneOven: true,
+    image: '/assets/aistudio/images__32___1__987ac516.jpg',
   },
   {
     id: 'kasarli-pide',
@@ -820,6 +849,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 300,
     stoneOven: true,
+    image: '/assets/aistudio/images__33___1__d57c0304.jpg',
   },
   {
     id: 'sucuk-kasar-pide',
@@ -830,6 +860,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 350,
     stoneOven: true,
+    image: '/assets/aistudio/images__34___1__36cb015d.jpg',
   },
   {
     id: 'mevlana-pide',
@@ -840,6 +871,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 450,
     stoneOven: true,
+    image: '/assets/aistudio/images__35___1__a8f649a5.jpg',
   },
   {
     id: 'gorele-pide',
@@ -850,6 +882,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 450,
     stoneOven: true,
+    image: '/assets/aistudio/yl7s-listing__1__bb3666fe.webp',
   },
   {
     id: 'bicak-arasi-pide',
@@ -860,6 +893,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 600,
     stoneOven: true,
+    image: '/assets/aistudio/images__36___2__58673631.jpg',
   },
 
   // 8. TATLI (KÜNEFE & ŞEKERLİ BÖREK)
@@ -882,6 +916,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: 'Porsiyon',
     price: 350,
     stoneOven: true,
+    image: '/assets/aistudio/7f975f7c-sekerli-pide__1__d783891c.webp',
   },
 
   // 9. İÇECEKLER

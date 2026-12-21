@@ -62,6 +62,7 @@ export function DishModal({
       : undefined;
 
   const unitPrice = activeVariant ? activeVariant.price : dish.price;
+  const displayImage = activeVariant?.image ?? dish.image;
   const orderLabel = activeVariant
     ? `${dish.name} (${activeVariant.label})`
     : dish.name;
@@ -97,11 +98,11 @@ export function DishModal({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        {dish.image && (
+        {displayImage && (
           <div className="aspect-[16/10] w-full overflow-hidden bg-[#1B1916]">
             <img
-              src={dish.image}
-              alt={dish.imageAlt ?? dish.name}
+              src={displayImage}
+              alt={activeVariant ? `${dish.name} - ${activeVariant.label}` : (dish.imageAlt ?? dish.name)}
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />

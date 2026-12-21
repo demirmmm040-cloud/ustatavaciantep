@@ -47,7 +47,7 @@ export default function App() {
           name: cartName,
           price: cartPrice,
           portion: item.portion,
-          image: item.image,
+          image: resolvedVariant?.image ?? item.image,
         },
         quantity
       );

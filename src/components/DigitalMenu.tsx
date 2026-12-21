@@ -174,6 +174,7 @@ export function DigitalMenu({
               const activeVariant = getActiveVariant(item);
               const cartId = activeVariant ? `${item.id}__${activeVariant.id}` : item.id;
               const displayPrice = activeVariant ? activeVariant.price : item.price;
+              const displayImage = activeVariant?.image ?? item.image;
               const orderLabel = activeVariant
                 ? `${item.name} (${activeVariant.label})`
                 : item.name;
@@ -187,7 +188,7 @@ export function DigitalMenu({
                   className="flex flex-col justify-between overflow-hidden rounded-lg border border-[#DFD6C5] bg-white transition-colors duration-150 hover:border-[#A67C00]"
                 >
                   <div>
-                    {item.image && (
+                    {displayImage && (
                       <button
                         type="button"
                         onClick={() => onSelectDish(item, activeVariant?.id)}
@@ -196,8 +197,8 @@ export function DigitalMenu({
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-[#1B1916]">
                           <img
-                            src={item.image}
-                            alt={item.imageAlt ?? item.name}
+                            src={displayImage}
+                            alt={activeVariant ? `${item.name} - ${activeVariant.label}` : (item.imageAlt ?? item.name)}
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
