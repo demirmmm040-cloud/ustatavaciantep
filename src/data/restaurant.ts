@@ -103,6 +103,7 @@ export const BUSINESS = {
   phoneHref: 'tel:+905303429927',
   altPhoneDisplay: '0530 041 46 63',
   altPhoneHref: 'tel:+905300414663',
+  quickOrderWhatsappNumber: '905303429927',
   whatsappNumber: ADVANTAGE_ORDER_LINE.rawNumber,
   instagramHandle: '@ustatavacii',
   instagramUrl: 'https://www.instagram.com/ustatavacii/',
@@ -281,6 +282,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'İsteğe göre limon ve pul biber eşliğinde sıcak servis edilir.',
     portion: 'Tam / Az',
     price: 100,
+    image: '/assets/aistudio/mercimek-corba694eb87a24c06_b45351ab.webp',
     variants: [
       { id: 'tam', label: 'Tam', price: 100 },
       { id: 'az', label: 'Az Çorba', price: 50 },
@@ -295,6 +297,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Adet',
     price: 60,
     stoneOven: true,
+    image: '/assets/aistudio/antep-findik-lahmacun694accb06072e_b30f49cc.webp',
     variants: [
       { id: 'antep-findik', label: 'Antep Fındık', price: 60 },
       { id: 'urfa-findik', label: 'Urfa Fındık', price: 60 },
@@ -309,6 +312,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Adet',
     price: 80,
     stoneOven: true,
+    image: '/assets/aistudio/antep-ceviz-lahmacun694acd49147c7_385aec11.webp',
     variants: [
       { id: 'antep-tabakalti', label: 'Antep Tabakaltı', price: 80 },
       { id: 'urfa-tabakalti', label: 'Urfa Tabakaltı', price: 80 },
@@ -322,6 +326,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Sıcak ve çıtır olarak servis edilen porsiyon patates kızartması.',
     portion: '1 Porsiyon',
     price: 180,
+    image: '/assets/aistudio/patates-kizartmasi694acdad45120_08295a9c.webp',
   },
   {
     id: 'patlican-sogurme',
@@ -331,6 +336,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Meşe közünde pişirilmiş patlıcanların ince doğranıp baharatlarla harmanlanmasıyla hazırlanır.',
     portion: '1 Porsiyon',
     price: 100,
+    image: '/assets/aistudio/patlican-sogurme694ace1411d65_bcd55e5c.webp',
   },
   {
     id: 'kiremitte-sarimsak',
@@ -341,6 +347,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 150,
     stoneOven: true,
+    image: '/assets/aistudio/kiremitte-sarimsak694ace5286164_a057c365.webp',
   },
   {
     id: 'cigkofte',
@@ -351,6 +358,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 150,
     spiceNote: 'Orta Acılı',
+    image: '/assets/aistudio/cigkofte694acea4c1dcf_34e0be45.webp',
   },
 
   // 3. KEBAPLAR
@@ -364,6 +372,7 @@ export const MENU_ITEMS: MenuItem[] = [
       'İki kişi için zengin ocakbaşı menüsü: 1 şiş kanat, 1 şiş tavuk sarma, 1 şiş kuşbaşı, 1 şiş (acılı ya da acısız) kıyma, 2 adet pirzola ve 2 adet Antep fındık lahmacun.',
     portion: '2 Kişilik',
     price: 1300,
+    image: '/assets/aistudio/6a05a6f4a7474_e1a64c3e.webp',
   },
   {
     id: 'kusbasi-kebap',
@@ -373,6 +382,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Közlenmiş domates, biber ve sıcak pide eşliğinde servis edilir.',
     portion: '1 Porsiyon',
     price: 700,
+    image: '/assets/aistudio/kusbasi-kebap694ad1ac27647_337c01fa.webp',
   },
   {
     id: 'acili-kiyma',
@@ -383,6 +393,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 380,
     spiceNote: 'Acılı',
+    image: '/assets/aistudio/6af020f7f1b96_8fbec199.webp',
   },
   {
     id: 'sade-kiyma',
@@ -393,6 +404,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 380,
     spiceNote: 'Acısız',
+    image: '/assets/aistudio/sade-kiyma-kebap_cc2d897b.jpg',
   },
   {
     id: 'hashas-kebap',
@@ -402,6 +414,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Kömür ateşinde pişirilip sıcak pide ve yeşillik eşliğinde sunulur.',
     portion: '1 Porsiyon',
     price: 380,
+    image: '/assets/aistudio/images__11__633a1a9c.jpg',
   },
   {
     id: 'domatesli-kebap',
@@ -411,6 +424,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Közlenmiş domateslerin suyuyla lezzetlenen kebap sıcak servis edilir.',
     portion: '1 Porsiyon',
     price: 400,
+    image: '/assets/aistudio/Domatesli-Kebap-1024x768_76e34e02.jpg',
   },
   {
     id: 'patlican-kebap',
@@ -420,6 +434,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: '1 şiş patlıcanlı kebap ve 1 şiş domatesli kebap olarak köz ateşinde hazırlanır.',
     portion: '1 Porsiyon',
     price: 600,
+    image: '/assets/aistudio/images__12__7eb0e285.jpg',
   },
   {
     id: 'tavuk-sarma',
@@ -429,6 +444,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Özel sosla dinlendirilmiş 2 şiş tavuk sarma, köz sebze ve sıcak ekmek ile servis edilir.',
     portion: 'Porsiyon (2 Şiş)',
     price: 240,
+    image: '/assets/aistudio/6a2c2313b5806_aa1b097a.webp',
   },
   {
     id: 'tavuk-kanat',
@@ -438,6 +454,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Özel marinasyonla közde pişirilen tavuk kanat porsiyonu.',
     portion: '1 Porsiyon',
     price: 380,
+    image: '/assets/aistudio/images__13__329fd344.jpg',
   },
 
   // 4. DÜRÜM
@@ -449,6 +466,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Taze göğüs etinden hazırlanan tavuk şiş, domates ve yeşillikle sıcak lavaşa sarılır.',
     portion: '1 Dürüm',
     price: 95,
+    image: '/assets/aistudio/tavuk-sis-gogusten6ae1b44e96219_91a276c0.webp',
   },
   {
     id: 'kusbasi-durum',
@@ -458,6 +476,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Sumaklı soğan, maydanoz ve köz biber eşliğinde sıcak lavaş dürüm.',
     portion: '1 Dürüm',
     price: 350,
+    image: '/assets/aistudio/kusbasi-durumu-resim-935516_w600_h400_67bd9a13.png',
   },
   {
     id: 'acili-kiyma-durum',
@@ -468,6 +487,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Dürüm',
     price: 190,
     spiceNote: 'Acılı',
+    image: '/assets/aistudio/ac_l_-adana-keap-surmeli-kebap-kilisli-murat-usta-1-300x300_240249a8.jpg',
   },
   {
     id: 'sade-kiyma-durum',
@@ -478,6 +498,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Dürüm',
     price: 190,
     spiceNote: 'Acısız',
+    image: '/assets/aistudio/images__15__9d407e8f.jpg',
   },
   {
     id: 'hashas-durum',
@@ -487,6 +508,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Közde pişen Haşhaş kebap, yeşillik ve domatesle sıcak lavaşta sunulur.',
     portion: '1 Dürüm',
     price: 190,
+    image: '/assets/aistudio/images__16__a5688fd8.jpg',
   },
   {
     id: 'tavuk-sarma-durum',
@@ -496,6 +518,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Yumuşacık tavuk sarma parçaları sıcak lavaş içinde servis edilir.',
     portion: '1 Dürüm',
     price: 120,
+    image: '/assets/aistudio/images__17__a8f1b41a.jpg',
   },
   {
     id: 'cigkofte-durum',
@@ -506,6 +529,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Dürüm',
     price: 80,
     spiceNote: 'Orta Acılı',
+    image: '/assets/aistudio/images__18__a28dc53f.jpg',
   },
 
   // 5. TAVA
@@ -517,6 +541,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Kızgın sacda mühürlenerek pişirilen lokum et, biber, domates ve baharatlarla sıcak servis edilir.',
     portion: '1 Porsiyon',
     price: 590,
+    image: '/assets/aistudio/sac_kavurma_f6c8a020.png',
   },
   {
     id: 'besni-tava',
@@ -527,6 +552,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 590,
     stoneOven: true,
+    image: '/assets/aistudio/images__19__56404d5c.jpg',
   },
   {
     id: 'kilis-tava',
@@ -537,6 +563,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 390,
     stoneOven: true,
+    image: '/assets/aistudio/kilis-tava_dfe3e6d2.jpg',
   },
   {
     id: 'eli-bogrunde',
@@ -547,6 +574,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 590,
     stoneOven: true,
+    image: '/assets/aistudio/56718-1250x833_c4e464d4.webp',
   },
   {
     id: 'kusbasi-kasar-tava',
@@ -557,6 +585,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 650,
     stoneOven: true,
+    image: '/assets/aistudio/kusbasi-kasar-tava694e9eb211571_5e69a77c.jpg',
   },
   {
     id: 'pirzola-tava',
@@ -567,6 +596,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '4 Adet Pirzola',
     price: 800,
     stoneOven: true,
+    image: '/assets/aistudio/images__20__68cc1ae4.jpg',
   },
   {
     id: 'siverek-tava',
@@ -577,6 +607,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 590,
     stoneOven: true,
+    image: '/assets/aistudio/images__21__f4475fd1.jpg',
   },
   {
     id: 'belen-tava',
@@ -587,6 +618,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 590,
     stoneOven: true,
+    image: '/assets/aistudio/images__22__19cf4f99.jpg',
   },
 
   // 6. SPECIAL
@@ -599,6 +631,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 390,
     stoneOven: true,
+    image: '/assets/aistudio/images__23__310e8519.jpg',
   },
   {
     id: 'alti-ezmeli',
@@ -608,6 +641,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Köz domates ve biber ezmesi üzerine tercihinize göre kıyma, kuşbaşı veya karışık kebap ile servis edilir.',
     portion: '1 Porsiyon',
     price: 500,
+    image: '/assets/aistudio/sddefault_1d1e2949.jpg',
     variants: [
       { id: 'kiyma', label: 'Kıyma', price: 500 },
       { id: 'kusbasi', label: 'Kuşbaşı', price: 800 },
@@ -622,6 +656,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Gaziantep mutfağının baş tacı Ali Nazik; seçtiğiniz et türü ve kızgın tereyağı sosuyla hazırlanır.',
     portion: '1 Porsiyon',
     price: 550,
+    image: '/assets/aistudio/images__24__0026dae2.jpg',
     variants: [
       { id: 'kiyma', label: 'Kıyma', price: 550 },
       { id: 'kusbasi', label: 'Kuşbaşı', price: 800 },
@@ -636,6 +671,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Tercihinize göre zırh kıyma veya kuzu kuşbaşı ile hazırlanan özel Paşa Kebabı.',
     portion: '1 Porsiyon',
     price: 490,
+    image: '/assets/aistudio/pasa-kebabi694ea4ce5b8f7_33d6d076.webp',
     variants: [
       { id: 'kiyma', label: 'Kıyma', price: 490 },
       { id: 'kusbasi', label: 'Kuşbaşı', price: 600 },
@@ -649,6 +685,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Kızgın tereyağı, domates sosu ve süzme yoğurt eşliğinde kıyma veya kuşbaşı seçenekli.',
     portion: '1 Porsiyon',
     price: 550,
+    image: '/assets/aistudio/images__25__76195b64.jpg',
     variants: [
       { id: 'kiyma', label: 'Kıyma', price: 550 },
       { id: 'kusbasi', label: 'Kuşbaşı', price: 700 },
@@ -663,6 +700,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 500,
     stoneOven: true,
+    image: '/assets/aistudio/images__26__47f4b915.jpg',
   },
   {
     id: 'kasarli-beyti',
@@ -673,6 +711,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 500,
     stoneOven: true,
+    image: '/assets/aistudio/images__27__caabae19.jpg',
   },
   {
     id: 'kiremitte-kasarli-kebap',
@@ -683,6 +722,7 @@ export const MENU_ITEMS: MenuItem[] = [
     portion: '1 Porsiyon',
     price: 600,
     stoneOven: true,
+    image: '/assets/aistudio/kiremitte-kasarli-kebap694ea87572329_7c3babc6.webp',
   },
   {
     id: 'iki-kisilik-tava-menusu',
@@ -831,6 +871,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Sipariş üzerine kızartılarak sıcak servis edilen 1 kişilik künefe.',
     portion: '1 Kişilik',
     price: 160,
+    image: '/assets/aistudio/images__28__8bc5d97d.jpg',
   },
   {
     id: 'sekerli-borek-pide',
@@ -852,6 +893,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Soğuk servis edilir.',
     portion: '1 Adet',
     price: 20,
+    image: '/assets/aistudio/1763165261_idsoj_d56fff60.jpg',
   },
   {
     id: 'soda',
@@ -861,6 +903,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Soğuk servis edilir.',
     portion: '1 Adet',
     price: 30,
+    image: '/assets/aistudio/soda_13c6d841.webp',
   },
   {
     id: 'ayran',
@@ -870,6 +913,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Tava, kebap ve lahmacunun vazgeçilmez eşlikçisi.',
     portion: '1 Adet',
     price: 40,
+    image: '/assets/aistudio/ayran_05fe2442.webp',
   },
   {
     id: 'salgam',
@@ -879,6 +923,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Tercihinize göre acılı veya acısız soğuk şalgam.',
     portion: '1 Adet',
     price: 50,
+    image: '/assets/aistudio/images__29__77dd2b9f.jpg',
     variants: [
       { id: 'acili', label: 'Acılı', price: 50 },
       { id: 'acisiz', label: 'Acısız', price: 50 },
@@ -892,6 +937,7 @@ export const MENU_ITEMS: MenuItem[] = [
     details: 'Soğuk kutu içecek seçeneklerinden dilediğinizi seçebilirsiniz.',
     portion: '1 Kutu',
     price: 50,
+    image: '/assets/aistudio/kutu-icecekler694eb3b3a608d_0081086a.jpg',
     variants: [
       { id: 'kola', label: 'Kola', price: 60 },
       { id: 'fanta', label: 'Fanta', price: 60 },

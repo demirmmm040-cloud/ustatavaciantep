@@ -42,7 +42,7 @@ export function buildQuickWhatsAppUrl(message?: string): string {
   const text = encodeURIComponent(
     message ?? 'Merhaba Usta Tavacı, sipariş ve güncel menü hakkında bilgi almak istiyorum.'
   );
-  return `https://wa.me/${BUSINESS.whatsappNumber}?text=${text}`;
+  return `https://wa.me/${BUSINESS.quickOrderWhatsappNumber}?text=${text}`;
 }
 
 export function buildAdvantageLineWhatsAppUrl(dishName?: string): string {
