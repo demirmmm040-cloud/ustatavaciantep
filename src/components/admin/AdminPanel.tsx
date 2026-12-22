@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  getRedirectResult,
   onAuthStateChanged,
+  signInWithPopup,
   signInWithRedirect,
   signOut,
   type User,
@@ -37,9 +37,16 @@ import { useAdminMenuCatalog } from '../../hooks/useMenuCatalog';
 import {
   ADMIN_EMAIL,
   auth,
+  clearRedirectPending,
+  consumeRedirectResultOnce,
+  ensureAuthPersistence,
+  expectedRedirectUri,
+  getFirebaseErrorCode,
   getFriendlyFirebaseError,
   googleProvider,
   isAuthorizedAdminUser,
+  logAuthDiagnostic,
+  markRedirectPending,
   testConnection,
 } from '../../lib/firebase';
 import {
@@ -64,13 +71,15 @@ interface AdminPanelProps {
 }
 
 export function AdminPanel({ onGoHome }: AdminPanelProps) {
-  const [redirectChecked, setRedirectChecked] = useState(false);
-  const [authStateChecked, setAuthStateChecked] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [signingInPopup, setSigningInPopup] = useState(false);
 
-  const authReady = redirectChecked && authStateChecked;
+  const authInitStartedRef = useRef(false);
+  const redirectInFlightRef = useRef(false);
+  const isSigningOutRef = useRef(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -98,9 +107,13 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
     []
   );
 
-  // Firebase Auth listener + redirect result verification — strictly enforce tavaciusta2@gmail.com
+  // Phased Firebase Auth initialization (prevents race between getRedirectResult & onAuthStateChanged)
   useEffect(() => {
+    if (authInitStartedRef.current) return;
+    authInitStartedRef.current = true;
+
     let isMounted = true;
+    let unsubscribeAuth: (() => void) | null = null;
     void testConnection();
 
     const getUnauthorizedMessage = (user: User): string => {
@@ -111,65 +124,125 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
       return `"${email}" hesabının yönetim paneline erişim yetkisi yok. Yalnızca ${ADMIN_EMAIL} hesabı giriş yapabilir.`;
     };
 
-    const rejectUnauthorizedUser = async (user: User) => {
+    const rejectUnauthorizedUser = async (user: User, source: string) => {
       const message = getUnauthorizedMessage(user);
+      logAuthDiagnostic('warn', 'unauthorized_account_rejected', {
+        source,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      });
       if (isMounted) {
         setCurrentUser(null);
         setAuthError(message);
         setSigningIn(false);
+        setSigningInPopup(false);
       }
-      await signOut(auth).catch(() => {});
+      isSigningOutRef.current = true;
+      try {
+        await signOut(auth);
+      } catch (err) {
+        logAuthDiagnostic('error', 'unauthorized_signout_failed', {
+          errorCode: getFirebaseErrorCode(err),
+          errorMessage: err instanceof Error ? err.message : String(err),
+        });
+      } finally {
+        isSigningOutRef.current = false;
+      }
     };
 
-    // 1. Check result returned from signInWithRedirect
-    getRedirectResult(auth)
-      .then(async (result) => {
+    const initAuthFlow = async () => {
+      logAuthDiagnostic('info', 'auth_init_start');
+
+      // Phase 1: Ensure browserLocalPersistence is active
+      await ensureAuthPersistence();
+
+      // Phase 2: Consume redirect result ONCE (singleton promise across remounts)
+      const redirectOutcome = await consumeRedirectResultOnce();
+
+      // Phase 3: Wait for Firebase Auth to restore any persisted session from storage
+      await auth.authStateReady();
+
+      if (!isMounted) return;
+
+      // Phase 4: Reconcile user from redirect OR persisted session
+      // NOTE: getRedirectResult() returning null is NOT treated as failure.
+      const resolvedUser = redirectOutcome.user ?? auth.currentUser;
+
+      logAuthDiagnostic('info', 'auth_state_reconciled', {
+        hasRedirectUser: Boolean(redirectOutcome.user),
+        hasCurrentUser: Boolean(auth.currentUser),
+        wasRedirectPending: redirectOutcome.wasRedirectPending,
+        hasRedirectError: Boolean(redirectOutcome.error),
+      });
+
+      if (resolvedUser) {
+        if (isAuthorizedAdminUser(resolvedUser)) {
+          logAuthDiagnostic('info', 'admin_session_authorized', {
+            email: resolvedUser.email,
+            source: redirectOutcome.user ? 'redirect' : 'persisted_session',
+          });
+          setCurrentUser(resolvedUser);
+          setAuthError(null);
+          if (window.location.pathname !== '/admin') {
+            window.history.replaceState({}, '', '/admin');
+          }
+        } else {
+          await rejectUnauthorizedUser(
+            resolvedUser,
+            redirectOutcome.user ? 'redirect' : 'persisted_session'
+          );
+        }
+      } else if (redirectOutcome.error) {
+        setCurrentUser(null);
+        setAuthError(getFriendlyFirebaseError(redirectOutcome.error));
+      } else if (redirectOutcome.wasRedirectPending) {
+        setCurrentUser(null);
+        setAuthError(
+          `Google yönlendirmesi tamamlandı ancak oturum bilgisi alınamadı. Tarayıcı depolama/çerez kısıtlaması veya eksik OAuth yönlendirme adresi (${expectedRedirectUri}) buna neden olabilir. Lütfen ayrı sekmede deneyin veya aşağıdaki "Açılır Pencere (Popup) ile Giriş Yap" seçeneğini kullanın.`
+        );
+      } else {
+        setCurrentUser(null);
+      }
+
+      // Phase 5: Mark auth ready and ONLY THEN attach onAuthStateChanged for live updates
+      setSigningIn(false);
+      redirectInFlightRef.current = false;
+      setAuthReady(true);
+
+      unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
         if (!isMounted) return;
-        if (result?.user) {
-          if (isAuthorizedAdminUser(result.user)) {
-            setCurrentUser(result.user);
+        logAuthDiagnostic('info', 'on_auth_state_changed', {
+          hasUser: Boolean(user),
+          email: user?.email ?? null,
+          emailVerified: user?.emailVerified ?? null,
+          isSigningOut: isSigningOutRef.current,
+        });
+
+        if (isSigningOutRef.current) return;
+
+        if (user) {
+          if (isAuthorizedAdminUser(user)) {
+            setCurrentUser(user);
             setAuthError(null);
             if (window.location.pathname !== '/admin') {
               window.history.replaceState({}, '', '/admin');
             }
           } else {
-            await rejectUnauthorizedUser(result.user);
+            await rejectUnauthorizedUser(user, 'onAuthStateChanged');
           }
-        }
-      })
-      .catch((err) => {
-        if (!isMounted) return;
-        setCurrentUser(null);
-        setAuthError(getFriendlyFirebaseError(err));
-      })
-      .finally(() => {
-        if (isMounted) {
-          setSigningIn(false);
-          setRedirectChecked(true);
+        } else {
+          setCurrentUser(null);
         }
       });
+    };
 
-    // 2. Continuously track Firebase Auth session state
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!isMounted) return;
-      if (user) {
-        if (isAuthorizedAdminUser(user)) {
-          setCurrentUser(user);
-          setAuthError(null);
-        } else {
-          await rejectUnauthorizedUser(user);
-        }
-      } else {
-        setCurrentUser(null);
-      }
-      if (isMounted) {
-        setAuthStateChecked(true);
-      }
-    });
+    void initAuthFlow();
 
     return () => {
       isMounted = false;
-      unsub();
+      if (unsubscribeAuth) {
+        unsubscribeAuth();
+      }
     };
   }, []);
 
@@ -179,25 +252,107 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
   const { categories, items, seeded, loading: catalogLoading } =
     useAdminMenuCatalog(isAuthorized);
 
-  const handleSignIn = async () => {
+  const handleSignInRedirect = async () => {
+    if (!authReady || signingIn || signingInPopup || redirectInFlightRef.current) {
+      logAuthDiagnostic('warn', 'redirect_signin_ignored_guard', {
+        authReady,
+        signingIn,
+        signingInPopup,
+        redirectInFlight: redirectInFlightRef.current,
+      });
+      return;
+    }
+
     setAuthError(null);
     setSigningIn(true);
+    redirectInFlightRef.current = true;
+
     try {
+      await ensureAuthPersistence();
+      markRedirectPending();
+      logAuthDiagnostic('info', 'sign_in_with_redirect_start');
       await signInWithRedirect(auth, googleProvider);
-      // Tarayıcı Google giriş sayfasına yönlendirilecek; sonuç dönüşte getRedirectResult() ile doğrulanır.
+      // Full-page redirect to Google; result will be reconciled after returning to /admin.
     } catch (err) {
-      setAuthError(getFriendlyFirebaseError(err));
+      clearRedirectPending();
+      redirectInFlightRef.current = false;
       setSigningIn(false);
+      logAuthDiagnostic('error', 'sign_in_with_redirect_error', {
+        errorCode: getFirebaseErrorCode(err),
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
+      setAuthError(getFriendlyFirebaseError(err));
+    }
+  };
+
+  const handleSignInPopup = async () => {
+    if (!authReady || signingIn || signingInPopup || redirectInFlightRef.current) {
+      return;
+    }
+
+    setAuthError(null);
+    setSigningInPopup(true);
+
+    try {
+      await ensureAuthPersistence();
+      logAuthDiagnostic('info', 'sign_in_with_popup_start');
+      const result = await signInWithPopup(auth, googleProvider);
+      if (isAuthorizedAdminUser(result.user)) {
+        logAuthDiagnostic('info', 'popup_signin_authorized', {
+          email: result.user.email,
+        });
+        setCurrentUser(result.user);
+        setAuthError(null);
+        if (window.location.pathname !== '/admin') {
+          window.history.replaceState({}, '', '/admin');
+        }
+      } else {
+        const email = result.user.email ?? 'bilinmeyen hesap';
+        logAuthDiagnostic('warn', 'popup_signin_unauthorized', {
+          email,
+          emailVerified: result.user.emailVerified,
+        });
+        setCurrentUser(null);
+        setAuthError(
+          email.trim().toLowerCase() === ADMIN_EMAIL && !result.user.emailVerified
+            ? `"${email}" e-posta adresi henüz doğrulanmamış. Lütfen Google hesabınızın e-posta doğrulamasını tamamlayıp tekrar deneyin.`
+            : `"${email}" hesabının yönetim paneline erişim yetkisi yok. Yalnızca ${ADMIN_EMAIL} hesabı giriş yapabilir.`
+        );
+        isSigningOutRef.current = true;
+        try {
+          await signOut(auth);
+        } finally {
+          isSigningOutRef.current = false;
+        }
+      }
+    } catch (err) {
+      logAuthDiagnostic('error', 'sign_in_with_popup_error', {
+        errorCode: getFirebaseErrorCode(err),
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
+      setAuthError(getFriendlyFirebaseError(err));
+    } finally {
+      setSigningInPopup(false);
     }
   };
 
   const handleSignOut = async () => {
+    isSigningOutRef.current = true;
     try {
+      clearRedirectPending();
       await signOut(auth);
+      setCurrentUser(null);
       setActiveTab('overview');
       setAuthError(null);
+      logAuthDiagnostic('info', 'sign_out_success');
     } catch (err) {
+      logAuthDiagnostic('error', 'sign_out_error', {
+        errorCode: getFirebaseErrorCode(err),
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
       notify(getFriendlyFirebaseError(err), 'error');
+    } finally {
+      isSigningOutRef.current = false;
     }
   };
 
@@ -291,8 +446,10 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
     return (
       <AdminLogin
         signingIn={signingIn}
+        signingInPopup={signingInPopup}
         error={authError}
-        onSignIn={() => void handleSignIn()}
+        onSignInRedirect={() => void handleSignInRedirect()}
+        onSignInPopup={() => void handleSignInPopup()}
         onGoHome={onGoHome}
       />
     );
