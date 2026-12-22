@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
-  signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -63,10 +64,13 @@ interface AdminPanelProps {
 }
 
 export function AdminPanel({ onGoHome }: AdminPanelProps) {
-  const [authReady, setAuthReady] = useState(false);
+  const [redirectChecked, setRedirectChecked] = useState(false);
+  const [authStateChecked, setAuthStateChecked] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+
+  const authReady = redirectChecked && authStateChecked;
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -94,31 +98,84 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
     []
   );
 
-  // Firebase Auth listener — strictly enforce tavaciusta2@gmail.com
+  // Firebase Auth listener + redirect result verification — strictly enforce tavaciusta2@gmail.com
   useEffect(() => {
+    let isMounted = true;
     void testConnection();
+
+    const getUnauthorizedMessage = (user: User): string => {
+      const email = user.email ?? 'bilinmeyen hesap';
+      if (email.trim().toLowerCase() === ADMIN_EMAIL && !user.emailVerified) {
+        return `"${email}" e-posta adresi henüz doğrulanmamış. Lütfen Google hesabınızın e-posta doğrulamasını tamamlayıp tekrar deneyin.`;
+      }
+      return `"${email}" hesabının yönetim paneline erişim yetkisi yok. Yalnızca ${ADMIN_EMAIL} hesabı giriş yapabilir.`;
+    };
+
+    const rejectUnauthorizedUser = async (user: User) => {
+      const message = getUnauthorizedMessage(user);
+      if (isMounted) {
+        setCurrentUser(null);
+        setAuthError(message);
+        setSigningIn(false);
+      }
+      await signOut(auth).catch(() => {});
+    };
+
+    // 1. Check result returned from signInWithRedirect
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (!isMounted) return;
+        if (result?.user) {
+          if (isAuthorizedAdminUser(result.user)) {
+            setCurrentUser(result.user);
+            setAuthError(null);
+            if (window.location.pathname !== '/admin') {
+              window.history.replaceState({}, '', '/admin');
+            }
+          } else {
+            await rejectUnauthorizedUser(result.user);
+          }
+        }
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        setCurrentUser(null);
+        setAuthError(getFriendlyFirebaseError(err));
+      })
+      .finally(() => {
+        if (isMounted) {
+          setSigningIn(false);
+          setRedirectChecked(true);
+        }
+      });
+
+    // 2. Continuously track Firebase Auth session state
     const unsub = onAuthStateChanged(auth, async (user) => {
+      if (!isMounted) return;
       if (user) {
         if (isAuthorizedAdminUser(user)) {
           setCurrentUser(user);
           setAuthError(null);
         } else {
-          const email = user.email ?? 'bilinmeyen hesap';
-          setCurrentUser(null);
-          setAuthError(
-            `"${email}" hesabının yönetim paneline erişim yetkisi yok. Yalnızca ${ADMIN_EMAIL} hesabı giriş yapabilir.`
-          );
-          await signOut(auth).catch(() => {});
+          await rejectUnauthorizedUser(user);
         }
       } else {
         setCurrentUser(null);
       }
-      setAuthReady(true);
+      if (isMounted) {
+        setAuthStateChecked(true);
+      }
     });
-    return unsub;
+
+    return () => {
+      isMounted = false;
+      unsub();
+    };
   }, []);
 
-  const isAuthorized = Boolean(currentUser && isAuthorizedAdminUser(currentUser));
+  const isAuthorized = Boolean(
+    authReady && currentUser && isAuthorizedAdminUser(currentUser)
+  );
   const { categories, items, seeded, loading: catalogLoading } =
     useAdminMenuCatalog(isAuthorized);
 
@@ -126,17 +183,10 @@ export function AdminPanel({ onGoHome }: AdminPanelProps) {
     setAuthError(null);
     setSigningIn(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      if (!isAuthorizedAdminUser(result.user)) {
-        const email = result.user.email ?? 'bilinmeyen hesap';
-        await signOut(auth).catch(() => {});
-        setAuthError(
-          `"${email}" hesabının yönetim paneline erişim yetkisi yok. Yalnızca ${ADMIN_EMAIL} hesabı giriş yapabilir.`
-        );
-      }
+      await signInWithRedirect(auth, googleProvider);
+      // Tarayıcı Google giriş sayfasına yönlendirilecek; sonuç dönüşte getRedirectResult() ile doğrulanır.
     } catch (err) {
       setAuthError(getFriendlyFirebaseError(err));
-    } finally {
       setSigningIn(false);
     }
   };

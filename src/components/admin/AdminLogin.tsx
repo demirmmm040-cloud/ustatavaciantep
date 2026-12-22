@@ -70,7 +70,7 @@ export function AdminLogin({
           {signingIn ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-              <span>Doğrulanıyor...</span>
+              <span>Google&apos;a Yönlendiriliyor...</span>
             </>
           ) : (
             <>
