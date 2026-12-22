@@ -16,12 +16,14 @@ import {
   getMenuItemById,
   type GuestCountKey,
   type MealFocusKey,
+  type MenuItem,
   type SideOptionItem,
 } from '../data/restaurant';
 import { buildWhatsAppOrderUrl } from '../utils/whatsapp';
 import type { CartItem } from '../hooks/useCart';
 
 interface TableBuilderProps {
+  items: MenuItem[];
   onAddTableToCart: (
     batch: Array<{ item: Omit<CartItem, 'quantity'>; quantity: number }>,
     notePrefix: string
@@ -34,7 +36,7 @@ const STEPS = [
   { id: 3, label: 'Yan Ürünler' },
 ] as const;
 
-export function TableBuilder({ onAddTableToCart }: TableBuilderProps) {
+export function TableBuilder({ items, onAddTableToCart }: TableBuilderProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [guests, setGuests] = useState<GuestCountKey>('2');
   const [focus, setFocus] = useState<MealFocusKey>('karisik');
@@ -45,8 +47,8 @@ export function TableBuilder({ onAddTableToCart }: TableBuilderProps) {
   const [tableNote, setTableNote] = useState('');
 
   const recommendation = useMemo(
-    () => buildRecommendedTable(guests, focus, selectedSides),
-    [guests, focus, selectedSides]
+    () => buildRecommendedTable(guests, focus, selectedSides, items),
+    [guests, focus, selectedSides, items]
   );
 
   const guestMeta = GUEST_COUNT_OPTIONS.find((g) => g.key === guests) ?? GUEST_COUNT_OPTIONS[1];
@@ -61,7 +63,7 @@ export function TableBuilder({ onAddTableToCart }: TableBuilderProps) {
 
   const handleAddToCart = () => {
     const batch = [...recommendation.mains, ...recommendation.sides].map((rec) => {
-      const fullItem = getMenuItemById(rec.itemId);
+      const fullItem = getMenuItemById(rec.itemId, items);
       return {
         item: {
           id: rec.itemId,

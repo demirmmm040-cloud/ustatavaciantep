@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidImageUrl(url) {
+      return url is string && url.size() <= 600 && (url.size() == 0 || url.matches('^(https?://|/).*'));
+    }
+
+    // Strict Admin gate: verified Google account matching tavaciusta2@gmail.com ONLY
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'tavaciusta2@gmail.com';
+    }
+
+    function isValidCategory(data, docId) {
+      return data.keys().hasAll(['id', 'label', 'order', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'label', 'order', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == docId
+        && data.id.size() <= 64
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMenuItem(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'description', 'details',
+          'portion', 'price', 'isActive', 'order', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'description', 'details',
+          'portion', 'price', 'isActive', 'order', 'createdAt', 'updatedAt',
+          'image', 'imageAlt', 'spiceNote', 'stoneOven', 'variants'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && data.id.size() <= 80
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidId(data.category) && data.category.size() <= 64
+        && data.description is string && data.description.size() <= 500
+        && data.details is string && data.details.size() <= 1000
+        && data.portion is string && data.portion.size() >= 1 && data.portion.size() <= 80
+        && data.price is number && data.price >= 0 && data.price <= 1000000
+        && data.isActive is bool
+        && data.order is number && data.order >= 0 && data.order <= 100000
+        && (!('image' in data) || isValidImageUrl(data.image))
+        && (!('imageAlt' in data) || (data.imageAlt is string && data.imageAlt.size() <= 200))
+        && (!('spiceNote' in data) || (data.spiceNote is string && data.spiceNote in ['Acısız', 'Orta Acılı', 'Acılı']))
+        && (!('stoneOven' in data) || data.stoneOven is bool)
+        && (!('variants' in data) || (
+          data.variants is list
+          && data.variants.size() <= 15
+          && (data.variants.size() == 0 || (
+            data.variants[0] is map
+            && data.variants[0].keys().hasAll(['id', 'label', 'price'])
+            && data.variants[0].keys().hasOnly(['id', 'label', 'price', 'image'])
+            && isValidId(data.variants[0].id)
+            && data.variants[0].label is string && data.variants[0].label.size() >= 1 && data.variants[0].label.size() <= 80
+            && data.variants[0].price is number && data.variants[0].price >= 0 && data.variants[0].price <= 1000000
+            && (!('image' in data.variants[0]) || isValidImageUrl(data.variants[0].image))
+          ))
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['seeded', 'updatedAt'])
+        && data.keys().hasOnly(['seeded', 'updatedAt'])
+        && data.seeded is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming(), categoryId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming(), categoryId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'order', 'isActive', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidMenuItem(incoming(), itemId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/categories/$(incoming().category));
+      allow update: if isAdmin()
+        && isValidId(itemId)
+        && isValidMenuItem(incoming(), itemId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'description', 'details', 'portion',
+          'price', 'isActive', 'order', 'image', 'imageAlt',
+          'spiceNote', 'stoneOven', 'variants', 'updatedAt'
+        ])
+        && exists(/databases/$(database)/documents/categories/$(incoming().category));
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /meta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'catalog';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(metaId)
+        && metaId == 'catalog'
+        && isValidCatalogMeta(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

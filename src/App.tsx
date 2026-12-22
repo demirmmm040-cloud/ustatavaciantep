@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { VideoShowcase } from './components/VideoShowcase';
@@ -13,10 +13,18 @@ import { DishModal } from './components/DishModal';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { MobileStickyBar } from './components/MobileStickyBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AdminPanel } from './components/admin/AdminPanel';
 import type { MenuItem, MenuVariant } from './data/restaurant';
 import { useCart, type CartItem } from './hooks/useCart';
+import { usePublicMenuCatalog } from './hooks/useMenuCatalog';
 
-export default function App() {
+function isAdminPath(pathname: string): boolean {
+  return pathname === '/admin' || pathname.startsWith('/admin/');
+}
+
+function StorefrontApp() {
+  const { categories, items } = usePublicMenuCatalog();
   const cart = useCart();
   const [selectedDish, setSelectedDish] = useState<{
     item: MenuItem;
@@ -85,12 +93,14 @@ export default function App() {
         <AdvantageOrderBanner />
         <VideoShowcase />
         <DigitalMenu
+          categories={categories}
+          items={items}
           cartItems={cart.items}
           onSelectDish={(item, variantId) => setSelectedDish({ item, variantId })}
           onAddToCart={handleAddToCart}
           onUpdateQty={cart.updateQuantity}
         />
-        <TableBuilder onAddTableToCart={handleAddTableToCart} />
+        <TableBuilder items={items} onAddTableToCart={handleAddTableToCart} />
         <CraftStory />
         <FeaturedDishes />
         <TrustAndInstagram />
@@ -107,6 +117,7 @@ export default function App() {
 
       <DishModal
         dish={selectedDish?.item ?? null}
+        categories={categories}
         initialVariantId={selectedDish?.variantId}
         onClose={() => setSelectedDish(null)}
         onAddToCart={handleAddToCart}
@@ -135,5 +146,35 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateHome = useCallback(() => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+      setPathname('/');
+      window.scrollTo({ top: 0 });
+    }
+  }, []);
+
+  return (
+    <ErrorBoundary>
+      {isAdminPath(pathname) ? (
+        <AdminPanel onGoHome={navigateHome} />
+      ) : (
+        <StorefrontApp />
+      )}
+    </ErrorBoundary>
   );
 }

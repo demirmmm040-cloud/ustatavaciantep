@@ -4,6 +4,7 @@ import {
   ADVANTAGE_ORDER_LINE,
   MENU_CATEGORIES,
   formatTL,
+  type MenuCategory,
   type MenuItem,
   type MenuVariant,
 } from '../data/restaurant';
@@ -11,6 +12,7 @@ import { buildAdvantageLineWhatsAppUrl, buildWhatsAppOrderUrl } from '../utils/w
 
 interface DishModalProps {
   dish: MenuItem | null;
+  categories?: MenuCategory[];
   initialVariantId?: string;
   onClose: () => void;
   onAddToCart: (item: MenuItem, quantity: number, variant?: MenuVariant) => void;
@@ -18,6 +20,7 @@ interface DishModalProps {
 
 export function DishModal({
   dish,
+  categories = MENU_CATEGORIES,
   initialVariantId,
   onClose,
   onAddToCart,
@@ -54,7 +57,7 @@ export function DishModal({
   if (!dish) return null;
 
   const categoryLabel =
-    MENU_CATEGORIES.find((c) => c.id === dish.category)?.label ?? '';
+    categories.find((c) => c.id === dish.category)?.label ?? '';
 
   const activeVariant =
     dish.variants && dish.variants.length > 0

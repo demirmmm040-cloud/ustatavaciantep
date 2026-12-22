@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isAuthorizedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'tavaciusta2@gmail.com';
+    }
+
+    match /menu-images/{fileName} {
+      allow read: if true;
+      allow create, update: if isAuthorizedAdmin()
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && fileName.size() <= 160
+        && fileName.matches('^[a-zA-Z0-9_\\-.]+$');
+      allow delete: if isAuthorizedAdmin();
+    }
+  }
+}

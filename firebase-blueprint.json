@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Menü kategorisi (sıralama ve aktif/pasif görünürlük durumu ile).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Kategori benzersiz kimliği (doküman ID ile eşleşir)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Kategori görünen adı."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sıralama numarası (0 ve üzeri tam sayı)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Ziyaretçi sitesinde gösterilip gösterilmeyeceği."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Sunucu oluşturma zaman damgası."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Sunucu güncelleme zaman damgası."
+        }
+      },
+      "required": ["id", "label", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Restoran dijital menü ürünü (varyantlar, fiyat ve görsel URL dahil).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Ürün benzersiz kimliği (doküman ID ile eşleşir)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Ürün adı."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Ürünün ait olduğu kategori ID'si."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Kart üzerinde gösterilen kısa açıklama."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Ürün detay penceresinde gösterilen geniş açıklama."
+        },
+        "portion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Porsiyon bilgisi."
+        },
+        "price": {
+          "type": "number",
+          "description": "Ürün fiyatı (TL, >= 0)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Ürünün ziyaretçi sitesinde aktif olup olmadığı."
+        },
+        "order": {
+          "type": "number",
+          "description": "Kategori içi sıralama değeri."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "pattern": "^(https?://|/).*",
+          "description": "Görsel URL (Firebase Storage https URL veya yerel / yol)."
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Görsel alternatif metni."
+        },
+        "spiceNote": {
+          "type": "string",
+          "enum": ["Acısız", "Orta Acılı", "Acılı"],
+          "description": "Acılık derecesi."
+        },
+        "stoneOven": {
+          "type": "boolean",
+          "description": "Taş fırında pişirilip pişirilmediği."
+        },
+        "variants": {
+          "type": "array",
+          "description": "Opsiyonel ürün çeşitleri (en fazla 15 adet)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Sunucu oluşturma zaman damgası."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Sunucu güncelleme zaman damgası."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "details",
+        "portion",
+        "price",
+        "isActive",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Menü kataloğunun ilk veri aktarım durumunu izleyen herkese açık durum kaydı.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "Başlangıç menüsünün Firestore'a aktarılıp aktarılmadığı."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Son güncelleme sunucu zaman damgası."
+        }
+      },
+      "required": ["seeded", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Restoran dijital menü kategorileri."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Restoran dijital menü ürünleri."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Katalog durum bilgisi (sadece catalog dokümanı)."
+    }
+  }
+}

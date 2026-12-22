@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MessageCircle, Minus, Plus, Search } from 'lucide-react';
 import {
   ADVANTAGE_ORDER_LINE,
-  MENU_CATEGORIES,
-  MENU_ITEMS,
   formatTL,
+  type MenuCategory,
   type MenuCategoryId,
   type MenuItem,
   type MenuVariant,
@@ -13,6 +12,8 @@ import { buildAdvantageLineWhatsAppUrl } from '../utils/whatsapp';
 import type { CartItem } from '../hooks/useCart';
 
 interface DigitalMenuProps {
+  categories: MenuCategory[];
+  items: MenuItem[];
   cartItems: CartItem[];
   onSelectDish: (item: MenuItem, variantId?: string) => void;
   onAddToCart: (item: MenuItem, quantity?: number, variant?: MenuVariant) => void;
@@ -20,6 +21,8 @@ interface DigitalMenuProps {
 }
 
 export function DigitalMenu({
+  categories,
+  items,
   cartItems,
   onSelectDish,
   onAddToCart,
@@ -29,9 +32,19 @@ export function DigitalMenu({
   const [query, setQuery] = useState('');
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    if (
+      activeCategory !== 'all' &&
+      categories.length > 0 &&
+      !categories.some((c) => c.id === activeCategory)
+    ) {
+      setActiveCategory(categories[0].id);
+    }
+  }, [activeCategory, categories]);
+
   const filteredItems = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('tr-TR');
-    return MENU_ITEMS.filter((item) => {
+    return items.filter((item) => {
       const categoryOk =
         normalized.length > 0 || activeCategory === 'all' || item.category === activeCategory;
       const variantMatch =
@@ -45,7 +58,7 @@ export function DigitalMenu({
         variantMatch;
       return categoryOk && searchOk;
     });
-  }, [activeCategory, query]);
+  }, [activeCategory, items, query]);
 
   const getActiveVariant = (item: MenuItem): MenuVariant | undefined => {
     if (!item.variants || item.variants.length === 0) return undefined;
@@ -123,7 +136,7 @@ export function DigitalMenu({
           >
             Tümü
           </button>
-          {MENU_CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const isActive = activeCategory === category.id && !query;
             return (
               <button
@@ -180,7 +193,7 @@ export function DigitalMenu({
                 : item.name;
               const qty = getCartQuantity(cartId);
               const categoryLabel =
-                MENU_CATEGORIES.find((c) => c.id === item.category)?.label ?? '';
+                categories.find((c) => c.id === item.category)?.label ?? '';
 
               return (
                 <article

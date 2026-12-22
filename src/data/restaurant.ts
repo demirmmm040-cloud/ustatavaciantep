@@ -1,13 +1,4 @@
-export type MenuCategoryId =
-  | 'kelle-paca-beyran'
-  | 'ara-sicak'
-  | 'kebaplar'
-  | 'durum'
-  | 'tava'
-  | 'special'
-  | 'firin'
-  | 'tatli'
-  | 'icecekler';
+export type MenuCategoryId = string;
 
 export interface MenuCategory {
   id: MenuCategoryId;
@@ -1089,15 +1080,19 @@ export interface BuilderRecommendation {
   portion: string;
 }
 
-export function getMenuItemById(id: string): MenuItem | undefined {
+export function getMenuItemById(
+  id: string,
+  sourceItems: MenuItem[] = MENU_ITEMS
+): MenuItem | undefined {
   const baseId = id.split('__')[0];
-  return MENU_ITEMS.find((item) => item.id === baseId);
+  return sourceItems.find((item) => item.id === baseId);
 }
 
 export function buildRecommendedTable(
   guests: GuestCountKey,
   focus: MealFocusKey,
-  selectedSides: Array<SideOptionItem['key']>
+  selectedSides: Array<SideOptionItem['key']>,
+  sourceItems: MenuItem[] = MENU_ITEMS
 ): {
   mains: BuilderRecommendation[];
   sides: BuilderRecommendation[];
@@ -1108,7 +1103,7 @@ export function buildRecommendedTable(
   const mains: BuilderRecommendation[] = [];
 
   const pushMain = (itemId: string, quantity: number, variantId?: string) => {
-    const item = MENU_ITEMS.find((m) => m.id === itemId);
+    const item = sourceItems.find((m) => m.id === itemId);
     if (!item || quantity <= 0) return;
 
     if (variantId && item.variants) {
@@ -1235,18 +1230,20 @@ export function buildRecommendedTable(
     }
   }
 
-  const sides: BuilderRecommendation[] = selectedSides.map((key) => {
-    const side = SIDE_OPTIONS.find((s) => s.key === key)!;
-    const quantity =
-      key === 'ayran' || key === 'icecek' ? n : Math.max(1, Math.ceil(guestConfig.sideFactor / 2));
-    return {
-      itemId: side.id,
-      name: side.name,
-      quantity,
-      unitPrice: side.pricePerUnit,
-      portion: side.unitLabel,
-    };
-  });
+  const sides: BuilderRecommendation[] = selectedSides
+    .map((key) => {
+      const side = SIDE_OPTIONS.find((s) => s.key === key)!;
+      const liveItem = getMenuItemById(side.id, sourceItems);
+      const quantity =
+        key === 'ayran' || key === 'icecek' ? n : Math.max(1, Math.ceil(guestConfig.sideFactor / 2));
+      return {
+        itemId: side.id,
+        name: liveItem ? liveItem.name : side.name,
+        quantity,
+        unitPrice: liveItem ? liveItem.price : side.pricePerUnit,
+        portion: liveItem ? liveItem.portion : side.unitLabel,
+      };
+    });
 
   const mainTotal = mains.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const sideTotal = sides.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
